@@ -17,8 +17,40 @@ const panels = SECTIONS.map(name => document.getElementById('panel-' + name));
 
 let current = 0;
 
+/* Rozstaw bierzemy z odległości dwóch pierwszych kropek.
+   Wcześniej czytaliśmy zmienną --pitch, ale od kiedy liczy ją clamp(),
+   getPropertyValue oddaje surowy zapis „clamp(…)” zamiast wyniku
+   w pikselach — parseFloat dawał NaN i wskaźnik w ogóle nie jeździł. */
 function pitch() {
-  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pitch'));
+  if (dots.length < 2) return 0;
+  return dots[1].getBoundingClientRect().left - dots[0].getBoundingClientRect().left;
+}
+
+/* Przejazd wskaźnika.
+   Sama kuleczka jest mniejsza niż przerwa między kropkami, więc w połowie
+   drogi nie miałaby się z czym skleić i filtr gooey nie miałby co łączyć.
+   Dlatego w trakcie jazdy rozciągamy ją wzdłuż drogi — dotyka wtedy kropki,
+   którą opuszcza, i tej, do której jedzie, i przelewa się z jednej w drugą.
+   Im dalszy skok, tym dłuższa smuga, ale nie bez końca. */
+function moveBall(index, animate = true) {
+  const p = pitch();
+  const to = index * p;
+  const from = current * p;
+  const kroki = Math.abs(index - current);
+
+  ball.style.transform = `translateX(${to}px)`;
+  if (!animate || reduceMotion || kroki === 0 || !ball.animate) return;
+
+  const smuga = 2.4 + Math.min(kroki - 1, 3) * 0.55;
+
+  ball.animate(
+    [
+      { transform: `translateX(${from}px) scaleX(1)` },
+      { transform: `translateX(${(from + to) / 2}px) scaleX(${smuga})`, offset: .5 },
+      { transform: `translateX(${to}px) scaleX(1)` },
+    ],
+    { duration: travelMs(), easing: 'cubic-bezier(.65, 0, .35, 1)' }
+  );
 }
 
 /* ────────────────────────────────────────────
@@ -89,7 +121,7 @@ function select(index, animate = true) {
   dots.forEach((d, i)   => d.classList.toggle('is-active', i === index));
   labels.forEach((l, i) => l.classList.toggle('is-active', i === index));
 
-  ball.style.transform = `translateX(${index * pitch()}px)`;
+  moveBall(index, animate);
 
   swapPanel(index, animate);
 
@@ -191,7 +223,7 @@ window.addEventListener('scroll', () => {
 window.addEventListener('resize', () => {
   // rozstaw kropek jest inny na wąskich ekranach, więc po zmianie
   // szerokości okna wskaźnik trzeba przeliczyć od nowa
-  ball.style.transform = `translateX(${current * pitch()}px)`;
+  ball.style.transform = `translateX(${current * pitch()}px)`;   // po zmianie szerokości okna, bez animacji
 
   if (scrollTicking) return;
   scrollTicking = true;

@@ -185,7 +185,8 @@ body.is-stuck .masthead::after{ opacity: 1; }
   pointer-events: none;
   position: absolute;
   transform: translateX(0);
-  transition: transform var(--travel);
+  /* przejazdem steruje skrypt (moveBall) — przejście CSS tylko by
+     się z nim biło o ten sam transform */
 }
 
 .nav__labels{ display: flex; margin-top: .1rem; }
