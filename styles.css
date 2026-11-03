@@ -16,12 +16,16 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-ui:      "Changa", sans-serif;
 
-  /* menu — wymiary 1:1 z oryginalnego kodu */
-  --dot: 38px;        /* średnica kropki */
-  --dot-mx: 23px;     /* margines poziomy — odstęp między kropkami */
-  --dot-my: 7px;      /* margines pionowy — wysokość rzędu */
-  --ball: 19px;       /* średnica wskaźnika */
-  --pitch: 84px;      /* rozstaw = --dot + 2 × --dot-mx */
+  /* Menu. Wszystko liczy się od rozstawu (--pitch), więc pięć pozycji
+     mieści się na każdym ekranie, a proporcja kropki do przerwy —
+     od której zależy sklejanie gooey — zostaje taka sama.
+     Na szerokim ekranie wychodzą dokładnie oryginalne wymiary:
+     rozstaw 84, kropka 38, wskaźnik 19, margines 23. */
+  --pitch: clamp(50px, 16.5vw, 84px);
+  --dot:    calc(var(--pitch) / 2.21);
+  --dot-mx: calc((var(--pitch) - var(--dot)) / 2);
+  --dot-my: 7px;
+  --ball:   calc(var(--dot) * .5);
 
   --travel: 800ms;
 
@@ -157,7 +161,9 @@ body.is-stuck .masthead::after{ opacity: 1; }
   -webkit-appearance: none;
   appearance: none;
   border-radius: 50%;
-  border: 10px solid var(--secondary);
+  /* obwódka w kolorze tła kropki — po zaznaczeniu zmienia kolor
+     i razem ze wskaźnikiem tworzy ciemne kółko */
+  border: calc(var(--dot) * .25) solid var(--secondary);
   background: var(--secondary);
   cursor: pointer;
   height: var(--dot);
@@ -588,6 +594,7 @@ figure img{
    PRZYCISKI
    ──────────────────────────────────────────── */
 .btn{
+  text-decoration: none;   /* przycisk bywa odnośnikiem */
   font-family: var(--font-ui);
   font-size: .88rem;
   letter-spacing: .02em;
@@ -820,68 +827,65 @@ body.cookies-open .to-top{
 
 
 /* ────────────────────────────────────────────
-   EKRAN POWITALNY — kropki ze znaku firmowego
-   Znak w logo to siatka 4×4 kropek, które zlewają się
-   w pigułki. Tutaj robią to na przemian: w poziomie,
-   potem w pionie — i z powrotem.
+   EKRAN POWITALNY — znak firmowy składany z kropli
+   Siatka 5×4, dokładnie jak w logo. Krople zlewają się
+   w pary, a na koniec wchodzi obrys znaku 1:1.
    ──────────────────────────────────────────── */
-#loader{
-  --ld: 34px;          /* średnica kropki */
-  --lg: 22px;          /* odstęp między kropkami */
-  /* dojazd do sąsiada: tyle, żeby kropki zlały się w pigułkę 2:1,
-     jak w znaku z logo. Liczone od rozstawu, więc skaluje się z rozmiarem. */
-  --lx: calc((var(--ld) + var(--lg)) * .3);
-}
-
 .loader__inner{
   display: grid;
   justify-items: center;
-  gap: 2.2rem;
-  animation: loaderIn .7s ease both;
+  gap: 2rem;
+  animation: loaderIn .6s ease both;
 }
 
-.loader__goo{
-  display: grid;
-  grid-template-columns: repeat(4, var(--ld));
-  grid-auto-rows: var(--ld);
-  gap: var(--lg);
-  filter: url('#gooeyness');
-  animation: loaderBreathe 2.6s ease-in-out infinite;
+.loader__mark{
+  width: clamp(168px, 26vmin, 248px);
+  height: auto;
+  display: block;
+  overflow: visible;
 }
 
-.loader__dot{
-  width: var(--ld);
-  height: var(--ld);
-  border-radius: 50%;
-  background: var(--main);
-  animation: loaderGoo 2.6s ease-in-out infinite;
+.drop{
+  fill: var(--main);
+  transform-box: view-box;
+  r: 7.6;
+  transition: transform .62s cubic-bezier(.45, .05, .25, 1),
+              r .34s ease;
 }
 
-/* kolumny nieparzyste jadą w prawo, parzyste w lewo → pigułki poziome */
-.loader__dot:nth-child(odd){  --hx: var(--lx); }
-.loader__dot:nth-child(even){ --hx: calc(var(--lx) * -1); }
+/* Ostatni krok przed odsłonięciem znaku: krople wracają dokładnie
+   na siatkę, rosną do rozmiaru z logo i gubią filtr — czyli są już
+   znakiem bez przewężeń. Potem wchodzi obrys i dorysowuje łączenia. */
+#loader.is-settling .loader__drops{ filter: none; }
+#loader.is-settling .drop{ r: 10; }
 
-/* rzędy 1 i 3 jadą w dół, 2 i 4 w górę → pigułki pionowe */
-.loader__dot:nth-child(-n+4){ --vy: var(--lx); }
-.loader__dot:nth-child(n+5):nth-child(-n+8){  --vy: calc(var(--lx) * -1); }
-.loader__dot:nth-child(n+9):nth-child(-n+12){ --vy: var(--lx); }
-.loader__dot:nth-child(n+13){ --vy: calc(var(--lx) * -1); }
-
-@keyframes loaderGoo{
-  0%,  10%  { transform: translate(0, 0); }
-  22%, 34%  { transform: translate(var(--hx), 0); }
-  46%, 52%  { transform: translate(0, 0); }
-  64%, 76%  { transform: translate(0, var(--vy)); }
-  88%, 100% { transform: translate(0, 0); }
+/* krople wpadają na swoje miejsca */
+.loader__drops{
+  opacity: 1;
+  transition: opacity .42s ease;
+}
+.loader__drops .drop{
+  transform-origin: center;
+  animation: dropIn .5s cubic-bezier(.3, 1.5, .5, 1) both;
 }
 
-@keyframes loaderBreathe{
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.05); }
+/* obrys znaku — wchodzi na końcu, dokładnie w miejsce kropek */
+.loader__logo{
+  fill: var(--main);
+  opacity: 0;
+  transition: opacity .42s ease;
+}
+
+#loader.is-final .loader__drops{ opacity: 0; }
+#loader.is-final .loader__logo{ opacity: 1; }
+
+@keyframes dropIn{
+  from{ opacity: 0; }
+  to  { opacity: 1; }
 }
 
 @keyframes loaderIn{
-  from{ opacity: 0; transform: scale(.9); }
+  from{ opacity: 0; transform: scale(.94); }
   to  { opacity: 1; transform: none; }
 }
 
@@ -892,7 +896,7 @@ body.cookies-open .to-top{
   letter-spacing: .42em;
   text-transform: uppercase;
   color: var(--secondary);
-  animation: loaderWord 1s ease .35s both;
+  animation: loaderWord 1s ease .4s both;
 }
 
 @keyframes loaderWord{
@@ -1127,6 +1131,30 @@ html:has(dialog[open]){ overflow: hidden; }
 
 
 /* ────────────────────────────────────────────
+   WSPÓŁPRACA — blok „kogo szukamy”
+   ──────────────────────────────────────────── */
+.join{
+  background: var(--main);
+  color: #fff;
+  border-radius: calc(var(--round) * 1.2);
+  padding: clamp(2.5rem, 6vw, 4.5rem);
+  margin-top: clamp(1rem, 3vw, 2rem);
+}
+.join__text{ max-width: 56ch; }
+.join__text .eyebrow{ color: #D9C9A6; }
+.join__text h2{ color: #fff; margin-top: 0; }
+.join__text p{ color: rgba(255, 255, 255, .82); }
+.join__cta{ margin-top: 2rem !important; }
+.join__cta .btn{
+  background: #fff;
+  color: var(--main);
+  border-color: #fff;
+  padding: .85rem 1.7rem;
+}
+.join__cta .btn:hover{ background: var(--bg); border-color: var(--bg); color: var(--main); }
+
+
+/* ────────────────────────────────────────────
    DROBNE OŻYWIENIE — delikatne, nienachalne
    ──────────────────────────────────────────── */
 
@@ -1185,17 +1213,14 @@ html:has(dialog[open]){ overflow: hidden; }
 }
 
 @media (max-width: 620px){
-  /* wymiary menu zostają bez zmian — inaczej gooey przestaje sklejać kropki */
-  /* rozstaw dobrany tak, żeby cały rząd zmieścił się na wąskim ekranie
-     i miał identyczny margines z lewej i z prawej */
-  :root{
-    --dot: 36px;
-    --dot-mx: 20px;
-    --ball: 18px;
-    --pitch: 76px;
+  /* rozstaw menu liczy się z szerokości okna (patrz :root),
+     więc tutaj zostają tylko etykiety i odstępy */
+  .nav__label{
+    font-size: .72rem;
+    letter-spacing: 0;
+    padding: .7rem .1rem;   /* razem z kropką daje wygodne pole dotyku */
   }
-  .nav__dot{ border-width: 9px; }
-  .nav__label{ font-size: .78rem; letter-spacing: 0; }
+  .masthead{ padding-left: 1.25rem; padding-right: 1.25rem; }
   .stage{ padding: 2rem 1.25rem 4rem; }
   .opener{ padding-bottom: 3.5rem; }
   .gallery{ grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; }
@@ -1247,16 +1272,19 @@ html:has(dialog[open]){ overflow: hidden; }
   .bio__photo img{ min-height: 0; object-position: center 35%; }
   .bio__text{ padding: 1.75rem 1.5rem 2.5rem; }
 
-  #loader{ --ld: 26px; --lg: 18px; }
-  .loader__word{ font-size: .82rem; letter-spacing: .34em; }
+  .loader__word{ font-size: .8rem; letter-spacing: .32em; }
+  .loader__inner{ gap: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .loader__goo,
-  .loader__dot,
   .loader__inner,
-  .loader__word{ animation: none !important; }
+  .loader__word,
+  .loader__drops .drop{ animation: none !important; }
+  .drop{ transition: none; }
   .loader__word{ opacity: .9; }
+  /* bez animacji od razu pokazujemy gotowy znak */
+  .loader__drops{ opacity: 0; }
+  .loader__logo{ opacity: 1; }
   .bio[open],
   .bio[open]::backdrop{ animation: none; }
   .team-hero img,
@@ -1270,4 +1298,63 @@ html:has(dialog[open]){ overflow: hidden; }
   .person__plus{ transition: none; }
   .person__toggle:hover .person__plus{ transform: none; }
   .people .person{ transition-delay: 0s !important; }
+}
+
+/* ────────────────────────────────────────────
+   CENNIK — na wąskim ekranie bez ściskania kolumn
+   ──────────────────────────────────────────── */
+@media (max-width: 620px){
+  .price,
+  .price tbody,
+  .price tr,
+  .price th,
+  .price td{ display: block; width: 100%; }
+
+  .price tr{
+    padding: 1.3rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .price th,
+  .price td{ padding: 0; border: 0; }
+
+  .price th{ margin-bottom: .6rem; }
+
+  /* czas i cena w jednym rzędzie, pod nazwą usługi */
+  .price td:nth-child(2){
+    display: inline-block;
+    width: auto;
+    margin-right: 1rem;
+  }
+  .price td:last-child{
+    display: inline-block;
+    width: auto;
+    text-align: left;
+    white-space: nowrap;
+  }
+}
+
+/* ────────────────────────────────────────────
+   TYPOGRAFIA NA WĄSKIM EKRANIE
+   Na telefonie nagłówki schodzą niżej, żeby wiersz
+   mieścił więcej niż kilka słów.
+   ──────────────────────────────────────────── */
+@media (max-width: 620px){
+  h1{ font-size: clamp(1.75rem, 8.5vw, 2.4rem); line-height: 1.12; }
+  .hero__text h1{ font-size: clamp(1.5rem, 7.2vw, 2.1rem); line-height: 1.2; }
+  h2{ font-size: clamp(1.25rem, 5.6vw, 1.6rem); line-height: 1.25; }
+  .beat__text h2{ font-size: clamp(1.2rem, 5.4vw, 1.55rem); }
+  body{ font-size: 16px; }
+  .lead{ font-size: 1rem; }
+  .opener{ max-width: none; }
+  .opener h1{ max-width: none; }
+  .join{ padding: 2rem 1.5rem 2.5rem; border-radius: var(--round); }
+  .join__cta .btn{ display: inline-block; width: 100%; text-align: center; }
+}
+
+/* odnośniki w stopce — wygodniejsze do trafienia palcem */
+@media (max-width: 620px){
+  .footer__col a{
+    display: inline-block;
+    padding: .35rem 0;
+  }
 }

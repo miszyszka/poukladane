@@ -56,28 +56,44 @@
 </svg>
 
 <!-- ══════════ EKRAN POWITALNY ══════════
-     Kropki ułożone jak w znaku z logo: łączą się w pigułki i rozłączają.
-     Znika po ~3 s (albo wcześniej, jeśli ktoś kliknie / wciśnie klawisz). -->
+     Znak z logo to siatka 5×4 kropek. Krople zlewają się w pary —
+     poziome, pionowe i (najczęściej) po skosie — aż ułożą się
+     w układ ze znaku, który na koniec wchodzi dokładnym obrysem. -->
 <div id="loader" role="status" aria-label="Wczytywanie strony">
   <div class="loader__inner">
-    <div class="loader__goo" aria-hidden="true">
-      <span class="loader__dot" style="--c:0;--r:0"></span>
-      <span class="loader__dot" style="--c:1;--r:0"></span>
-      <span class="loader__dot" style="--c:2;--r:0"></span>
-      <span class="loader__dot" style="--c:3;--r:0"></span>
-      <span class="loader__dot" style="--c:0;--r:1"></span>
-      <span class="loader__dot" style="--c:1;--r:1"></span>
-      <span class="loader__dot" style="--c:2;--r:1"></span>
-      <span class="loader__dot" style="--c:3;--r:1"></span>
-      <span class="loader__dot" style="--c:0;--r:2"></span>
-      <span class="loader__dot" style="--c:1;--r:2"></span>
-      <span class="loader__dot" style="--c:2;--r:2"></span>
-      <span class="loader__dot" style="--c:3;--r:2"></span>
-      <span class="loader__dot" style="--c:0;--r:3"></span>
-      <span class="loader__dot" style="--c:1;--r:3"></span>
-      <span class="loader__dot" style="--c:2;--r:3"></span>
-      <span class="loader__dot" style="--c:3;--r:3"></span>
-    </div>
+    <svg class="loader__mark" viewBox="0 0 100 81.04" aria-hidden="true">
+      <defs>
+        <filter id="loaderGoo" x="-25%" y="-25%" width="150%" height="150%"
+                color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="b"/>
+          <feColorMatrix in="b" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -14"/>
+        </filter>
+      </defs>
+      <g class="loader__drops" filter="url(#loaderGoo)">
+        <circle class="drop" r="7.6" cx="10.0" cy="10.13" data-rc="0,0"/>
+        <circle class="drop" r="7.6" cx="30.0" cy="10.13" data-rc="0,1"/>
+        <circle class="drop" r="7.6" cx="50.0" cy="10.13" data-rc="0,2"/>
+        <circle class="drop" r="7.6" cx="70.0" cy="10.13" data-rc="0,3"/>
+        <circle class="drop" r="7.6" cx="90.0" cy="10.13" data-rc="0,4"/>
+        <circle class="drop" r="7.6" cx="10.0" cy="30.39" data-rc="1,0"/>
+        <circle class="drop" r="7.6" cx="30.0" cy="30.39" data-rc="1,1"/>
+        <circle class="drop" r="7.6" cx="50.0" cy="30.39" data-rc="1,2"/>
+        <circle class="drop" r="7.6" cx="70.0" cy="30.39" data-rc="1,3"/>
+        <circle class="drop" r="7.6" cx="90.0" cy="30.39" data-rc="1,4"/>
+        <circle class="drop" r="7.6" cx="10.0" cy="50.65" data-rc="2,0"/>
+        <circle class="drop" r="7.6" cx="30.0" cy="50.65" data-rc="2,1"/>
+        <circle class="drop" r="7.6" cx="50.0" cy="50.65" data-rc="2,2"/>
+        <circle class="drop" r="7.6" cx="70.0" cy="50.65" data-rc="2,3"/>
+        <circle class="drop" r="7.6" cx="90.0" cy="50.65" data-rc="2,4"/>
+        <circle class="drop" r="7.6" cx="10.0" cy="70.91" data-rc="3,0"/>
+        <circle class="drop" r="7.6" cx="30.0" cy="70.91" data-rc="3,1"/>
+        <circle class="drop" r="7.6" cx="50.0" cy="70.91" data-rc="3,2"/>
+        <circle class="drop" r="7.6" cx="70.0" cy="70.91" data-rc="3,3"/>
+        <circle class="drop" r="7.6" cx="90.0" cy="70.91" data-rc="3,4"/>
+      </g>
+      <path class="loader__logo" d="M6.16,80.29C0.09,77.92 -1.88,70.35 2.27,65.31C3.85,63.39 5.82,62.49 9.66,61.92C13.72,61.31 16.37,59.96 18.06,57.64C19.46,55.71 19.96,54.2 20.42,50.58C20.63,48.89 21.09,47.36 21.72,46.29C24.81,41.03 31.91,40.09 36.37,44.35C38.2,46.1 39.06,48.06 39.38,51.25C39.75,54.76 40.4,56.36 42.36,58.49C44.22,60.51 46.57,61.56 50.0,61.91C53.26,62.24 54.52,62.75 56.52,64.55C58.64,66.47 59.46,68.36 59.47,71.4C59.48,73.29 59.26,74.27 58.5,75.8C56.97,78.87 53.42,81.04 49.9,81.04C46.92,81.04 43.03,78.56 41.59,75.75C41.16,74.9 40.71,73.02 40.54,71.37C40.18,67.74 39.14,65.56 36.79,63.44C31.52,58.71 22.9,60.58 20.05,67.08C19.69,67.91 19.23,69.96 19.03,71.65C18.58,75.45 17.38,77.67 14.94,79.22C11.84,81.18 9.26,81.5 6.16,80.29ZM27.27,80.64C26.63,80.45 25.3,79.75 24.31,79.09C21.8,77.4 20.45,74.74 20.45,71.51C20.45,68.64 21.02,67.15 22.92,65.04C24.83,62.92 26.73,62.1 29.76,62.09C34.21,62.08 37.7,64.61 38.9,68.74C40.37,73.76 37.57,79.01 32.65,80.47C30.52,81.1 29.04,81.15 27.27,80.64ZM67.09,79.36C61.94,77.45 59.5,71.38 61.85,66.34C62.87,64.14 65.19,62.01 67.23,61.4C74.0,59.37 80.52,64.44 79.82,71.2C79.48,74.5 77.51,77.36 74.55,78.89C72.64,79.87 69.08,80.1 67.09,79.36ZM88.1,79.58C85.57,78.81 83.2,76.81 82.02,74.47C81.69,73.82 81.28,71.98 81.09,70.38C80.69,66.77 80.03,65.19 78.09,63.08C76.22,61.05 73.81,59.97 70.42,59.63C67.15,59.31 65.04,58.33 63.25,56.3C59.71,52.27 60.32,45.82 64.55,42.59C69.3,38.96 76.11,40.51 78.86,45.84C79.26,46.62 79.74,48.57 79.92,50.17C80.34,53.8 80.94,55.27 82.88,57.37C84.74,59.39 87.31,60.55 90.62,60.86C93.72,61.14 95.13,61.71 97.09,63.48C99.16,65.35 99.98,67.27 99.99,70.26C100.0,74.59 97.63,78.03 93.73,79.36C91.96,79.96 89.65,80.05 88.1,79.58ZM5.26,59.63C0.76,57.38 -1.25,51.52 0.96,47.11C1.82,45.42 3.66,43.56 5.32,42.7C6.1,42.3 8.05,41.82 9.66,41.64C16.01,40.91 19.65,37.34 20.27,31.23C20.62,27.73 21.1,26.47 22.82,24.6C24.81,22.43 26.99,21.47 29.91,21.47C34.07,21.47 37.69,24.12 38.86,28.04C39.16,29.05 39.41,30.4 39.41,31.04C39.41,34.2 36.99,37.96 34.06,39.38C33.17,39.82 31.08,40.32 29.44,40.51C25.78,40.93 24.03,41.78 21.87,44.18C20.06,46.19 19.49,47.68 19.0,51.57C18.64,54.44 17.69,56.57 16.11,58.06C13.32,60.71 8.76,61.37 5.26,59.63ZM45.77,59.62C41.3,57.39 39.28,51.49 41.49,47.11C42.34,45.42 44.18,43.56 45.84,42.7C46.62,42.3 48.57,41.82 50.18,41.64C56.89,40.87 60.42,37.13 60.87,30.34C61.11,26.72 61.96,24.7 64.02,22.84C66.03,21.02 67.56,20.45 70.36,20.45C80.49,20.45 83.5,33.88 74.4,38.46C73.72,38.81 71.88,39.22 70.32,39.38C66.8,39.75 65.2,40.4 63.08,42.36C60.91,44.36 59.9,46.77 59.62,50.63C59.38,54.03 58.45,56.35 56.63,58.06C53.83,60.72 49.28,61.37 45.77,59.62ZM86.33,58.52C85.27,57.99 83.88,56.9 83.24,56.09C81.19,53.51 81.04,52.37 81.04,39.6C81.04,26.37 80.94,25.74 78.23,22.73C76.26,20.54 73.99,19.49 70.22,19.02C66.87,18.61 64.83,17.63 63.11,15.63C61.59,13.85 60.97,11.99 60.97,9.23C60.97,3.88 65.82,-0.45 71.2,0.11C73.49,0.34 75.17,1.12 76.89,2.74C78.71,4.44 79.55,6.37 79.93,9.66C80.66,16.12 84.21,19.67 90.53,20.29C93.78,20.61 95.05,21.12 97.04,22.92C99.97,25.56 99.98,25.64 99.99,39.88C100.0,53.83 100.01,53.77 97.53,56.52C95.61,58.64 93.72,59.46 90.69,59.47C88.8,59.48 87.81,59.26 86.33,58.52ZM6.68,39.97C5.75,39.67 4.28,38.82 3.41,38.08C-3.26,32.36 0.7,21.5 9.48,21.46C12.19,21.44 14.18,22.24 16.12,24.09C18.12,26.0 18.94,27.94 18.95,30.77C18.96,34.57 17.34,37.44 14.19,39.15C11.93,40.38 8.96,40.7 6.68,39.97ZM47.2,39.97C45.09,39.29 42.61,37.2 41.53,35.18C40.73,33.68 40.71,33.35 40.71,20.82C40.71,8.3 40.73,7.96 41.53,6.46C42.65,4.35 45.37,2.06 47.4,1.49C49.39,0.93 52.59,1.17 54.19,2.0C56.19,3.04 57.71,4.58 58.6,6.49C59.46,8.34 59.47,8.54 59.48,20.74C59.48,34.03 59.43,34.4 57.47,36.98C55.42,39.66 50.61,41.06 47.2,39.97ZM5.7,19.35C2.29,17.81 -0.01,14.13 0.0,10.25C0.01,7.23 2.52,3.47 5.54,1.97C6.73,1.37 8.22,1.29 19.14,1.19C32.88,1.07 33.37,1.14 36.14,3.65C38.38,5.67 39.2,7.52 39.21,10.59C39.21,12.78 39.04,13.51 38.13,15.15C36.96,17.28 35.21,18.82 33.12,19.56C32.14,19.92 28.54,20.04 19.52,20.05C8.26,20.06 7.12,20.0 5.7,19.35ZM86.19,17.92C82.85,16.19 80.73,12.2 81.17,8.48C82.05,0.99 90.96,-2.52 96.81,2.3C99.82,4.79 100.95,10.07 99.23,13.63C98.27,15.61 95.52,18.08 93.73,18.58C91.16,19.29 88.36,19.05 86.19,17.92Z"/>
+    </svg>
     <p class="loader__word" aria-hidden="true">Poukładane</p>
   </div>
 </div>
@@ -93,13 +109,15 @@
       <input type="radio" name="nav" id="nav-osrodek"     class="nav__dot" value="osrodek" checked>
       <input type="radio" name="nav" id="nav-specjalisci" class="nav__dot" value="specjalisci">
       <input type="radio" name="nav" id="nav-cennik"      class="nav__dot" value="cennik">
+      <input type="radio" name="nav" id="nav-wspolpraca"  class="nav__dot" value="wspolpraca">
       <input type="radio" name="nav" id="nav-kontakt"     class="nav__dot" value="kontakt">
       <span class="nav__ball" aria-hidden="true"></span>
     </div>
     <div class="nav__labels">
       <label class="nav__label" for="nav-osrodek">ośrodek</label>
-      <label class="nav__label" for="nav-specjalisci">specjaliści</label>
+      <label class="nav__label" for="nav-specjalisci">zespół</label>
       <label class="nav__label" for="nav-cennik">cennik</label>
+      <label class="nav__label" for="nav-wspolpraca">dołącz</label>
       <label class="nav__label" for="nav-kontakt">kontakt</label>
     </div>
   </nav>
@@ -604,6 +622,72 @@
       </figure>
     </section>
 
+    <!-- ══════════ WSPÓŁPRACA ══════════ -->
+    <section class="panel" id="panel-wspolpraca" hidden>
+      <div class="opener">
+        <p class="eyebrow">Dołącz do nas</p>
+        <h1>Szukamy specjalistów do zespołu</h1>
+        <p class="lead">Poukładane rośnie. Szukamy psychoterapeutek i psychoterapeutów,
+        którzy chcą pracować w miejscu z gotowym zapleczem i z ludźmi, z którymi można
+        omówić trudny moment w terapii.</p>
+      </div>
+
+      <figure class="team-hero reveal">
+        <img src="IMG/zespol/zespol_15.jpg"
+             alt="Zespół ośrodka Poukładane" loading="lazy">
+      </figure>
+
+      <div class="beat beat--flip reveal">
+        <figure class="beat__figure"><img src="IMG/Waso_06.jpg" alt="Gabinet w ośrodku" loading="lazy"></figure>
+        <div class="beat__text">
+          <p class="eyebrow">Gabinety</p>
+          <h2>Wynajmujemy gabinety przygotowane pod pracę terapeutyczną.</h2>
+          <p>Pokoje są spokojne i wyciszone, z wygodnymi fotelami i dziennym światłem.
+          Do dyspozycji jest poczekalnia dla pacjentów oraz zaplecze socjalne.
+          Warunki wynajmu ustalamy indywidualnie — można zacząć od kilku godzin
+          w tygodniu i zwiększać je we własnym tempie.</p>
+        </div>
+      </div>
+
+      <div class="beat reveal">
+        <figure class="beat__figure"><img src="IMG/Waso_03.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
+        <div class="beat__text">
+          <p class="eyebrow">Wsparcie zespołu</p>
+          <h2>U nas nie pracuje się w pojedynkę.</h2>
+          <p>Spotykamy się regularnie, żeby omówić bieżące sprawy — od trudnych momentów
+          w terapii po zwykłe pytania o to, jak coś u nas działa. Osobom, które dopiero
+          do nas dołączają, pomagamy wejść w rytm pracy ośrodka.</p>
+        </div>
+      </div>
+
+      <div class="beat beat--flip reveal">
+        <figure class="beat__figure"><img src="IMG/Waso_07.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
+        <div class="beat__text">
+          <p class="eyebrow">Superwizje grupowe</p>
+          <h2>Superwizja jest u nas stałą częścią pracy, nie dodatkiem.</h2>
+          <p>Dla zespołu prowadzimy superwizje grupowe — to miejsce, w którym można
+          spokojnie przyjrzeć się własnej pracy w gronie osób pracujących w różnych
+          nurtach. Spotkania odbywają się w ośrodku.</p>
+        </div>
+      </div>
+
+      <div class="join">
+        <div class="join__text reveal">
+          <p class="eyebrow">Kogo szukamy</p>
+          <h2>Nurt nie jest warunkiem — liczy się to, jak pracujesz.</h2>
+          <p>Czekamy na psychoterapeutki i psychoterapeutów po całościowym kursie
+          psychoterapii lub w jego trakcie, a także na psycholożki i psychologów
+          z doświadczeniem w pracy z pacjentem. Pracujemy integracyjnie i różnorodność
+          podejść uważamy za wartość zespołu.</p>
+          <p>Napisz kilka słów o sobie i o tym, jak chciałabyś lub chciałbyś pracować.
+          Odpowiadamy na każdą wiadomość.</p>
+          <p class="join__cta">
+            <a class="btn" href="mailto:pracowniapoukladane@gmail.com?subject=Wsp%C3%B3%C5%82praca%20%E2%80%93%20zg%C5%82oszenie">Napisz do nas</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- ══════════ KONTAKT ══════════ -->
     <section class="panel" id="panel-kontakt" hidden>
       <div class="opener">
@@ -645,8 +729,9 @@
       <p class="footer__head">Na stronie</p>
       <p>
         <a href="#osrodek" data-goto="osrodek">Ośrodek</a><br>
-        <a href="#specjalisci" data-goto="specjalisci">Specjaliści</a><br>
+        <a href="#specjalisci" data-goto="specjalisci">Zespół</a><br>
         <a href="#cennik" data-goto="cennik">Cennik</a><br>
+        <a href="#wspolpraca" data-goto="wspolpraca">Dołącz do nas</a><br>
         <a href="#kontakt" data-goto="kontakt">Kontakt</a>
       </p>
     </div>

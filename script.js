@@ -2,7 +2,7 @@
    POUKŁADANE — skrypt
    ════════════════════════════════════════════ */
 
-const SECTIONS = ['osrodek', 'specjalisci', 'cennik', 'kontakt'];
+const SECTIONS = ['osrodek', 'specjalisci', 'cennik', 'wspolpraca', 'kontakt'];
 
 // czy system prosi o ograniczenie animacji — sprawdzamy raz, na starcie
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -271,31 +271,124 @@ select(fromHash > -1 ? fromHash : 0, false);
 
 /* ────────────────────────────────────────────
    8. EKRAN POWITALNY
-   Kropki ze znaku firmowego chodzą przez ~3 s, potem ekran znika.
-   Można go pominąć kliknięciem albo dowolnym klawiszem.
+   Znak z logo to siatka 5×4 kropek. Krople zlewają się parami —
+   najpierw w poziomie, potem w pionie, potem po skosie — aż ułożą
+   się dokładnie tak, jak w znaku. Wtedy wchodzi jego obrys.
    ──────────────────────────────────────────── */
 (() => {
   const loader = document.getElementById('loader');
   const html   = document.documentElement;
-
   const release = () => html.classList.remove('is-loading');
 
   if (!loader) { release(); return; }
 
-  // przy ograniczonych animacjach pokazujemy znak tylko na moment
-  const HOLD = reduceMotion ? 600 : 3000;
-  const started = Date.now();
-  let closed = false;
+  const drops = [...loader.querySelectorAll('.drop')];
+  const COLS = 5, ROWS = 4;
+  const PX = 20, PY = 81.04 / 4;
+  const cx = (c) => PX * (c + 0.5);
+  const cy = (r) => PY * (r + 0.5);
+  const at = (r, c) => drops[r * COLS + c];
+
+  /* Odległość środków, przy której dwie krople zlewają się
+     w czytelną pigułkę (promień kropli to 7.6). */
+  const SKLEJONE = 11.2;
+
+  // ── układy par ──────────────────────────────
+  const poziome = [];
+  for (let r = 0; r < ROWS; r++) { poziome.push([[r,0],[r,1]], [[r,2],[r,3]]); }
+
+  const pionowe = [];
+  for (let c = 0; c < COLS; c++) { pionowe.push([[0,c],[1,c]], [[2,c],[3,c]]); }
+
+  const skosne = [
+    [[0,0],[1,1]], [[0,3],[1,4]], [[1,2],[2,3]],
+    [[2,0],[3,1]], [[2,2],[3,3]],
+  ];
+
+  /* Układ ze znaku: jedna para pozioma, dwie pionowe
+     i sześć po skosie — odczytane wprost z logo. */
+  const zeZnaku = [
+    [[0,0],[0,1]],                 // pozioma, lewy górny róg
+    [[0,2],[1,2]], [[1,4],[2,4]],  // pionowe
+    [[0,3],[1,4]], [[1,1],[2,0]],  // skosy
+    [[1,3],[2,2]], [[2,1],[3,0]],
+    [[2,1],[3,2]], [[2,3],[3,4]],
+  ];
+
+  // ── przesunięcia kropek dla danego układu par ──
+  function ustaw(pary) {
+    const ruch = new Map();
+    const dodaj = (r, c, dx, dy) => {
+      const k = r + ',' + c;
+      const v = ruch.get(k) || { dx: 0, dy: 0, n: 0 };
+      v.dx += dx; v.dy += dy; v.n += 1;
+      ruch.set(k, v);
+    };
+
+    pary.forEach(([a, b]) => {
+      const ax = cx(a[1]), ay = cy(a[0]);
+      const bx = cx(b[1]), by = cy(b[0]);
+      const dist = Math.hypot(bx - ax, by - ay);
+      const krok = (dist - SKLEJONE) / 2;        // ile przejeżdża każda
+      const ux = (bx - ax) / dist * krok;
+      const uy = (by - ay) / dist * krok;
+      dodaj(a[0], a[1],  ux,  uy);
+      dodaj(b[0], b[1], -ux, -uy);
+    });
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = ruch.get(r + ',' + c);
+        // kropla w kilku parach jedzie średnią — zostaje węzłem
+        const dx = v ? v.dx / v.n : 0;
+        const dy = v ? v.dy / v.n : 0;
+        at(r, c).style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+      }
+    }
+  }
+
+  // krople pojawiają się po przekątnej, jedna po drugiej
+  drops.forEach((d) => {
+    const [r, c] = d.dataset.rc.split(',').map(Number);
+    d.style.animationDelay = (r + c) * 32 + 'ms';
+  });
+
+  const kroki = [
+    [ 520, poziome],
+    [1060, pionowe],
+    [1600, skosne ],
+    [2120, zeZnaku],
+  ];
+
+  let czasomierze = [];
+  if (!reduceMotion) {
+    kroki.forEach(([t, uklad]) => czasomierze.push(setTimeout(() => ustaw(uklad), t)));
+    // krople wracają na siatkę znaku i rosną do jego rozmiaru
+    czasomierze.push(setTimeout(() => {
+      ustaw([]);
+      loader.classList.add('is-settling');
+    }, 2600));
+    // obrys dorysowuje przewężenia — znak jest gotowy
+    czasomierze.push(setTimeout(() => loader.classList.add('is-final'), 2960));
+  } else {
+    loader.classList.add('is-settling', 'is-final');
+  }
+
+  // ── chowanie ────────────────────────────────
+  const HOLD = reduceMotion ? 700 : 3550;
+  const start = Date.now();
+  let zamkniete = false;
 
   const hide = () => {
-    if (closed) return;
-    closed = true;
+    if (zamkniete) return;
+    zamkniete = true;
+    czasomierze.forEach(clearTimeout);
     loader.classList.add('is-done');
     release();
     setTimeout(() => loader.remove(), 800);
   };
 
-  const finish = () => setTimeout(hide, Math.max(0, HOLD - (Date.now() - started)));
+  const finish = () => setTimeout(hide, Math.max(0, HOLD - (Date.now() - start)));
 
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish, { once: true });
