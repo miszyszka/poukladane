@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Poukładane — Ośrodek psychoterapii w Gdańsku Wrzeszczu</title>
 <meta name="description" content="Poukładane — ośrodek psychoterapii w Gdańsku Wrzeszczu. Psychoterapia indywidualna dla osób dorosłych, młodzieży i par, psychotraumatologia, wsparcie w rozwoju i kryzysach.">
 <link rel="icon" href="fav.png" type="image/png">
@@ -20,11 +20,19 @@
   #loader{
     position: fixed; inset: 0; z-index: 9999;
     display: grid; place-items: center;
-    background: #F5F3EE;
     transition: opacity .7s ease, visibility .7s;
   }
+  /* tło osobno, żeby mogło zniknąć, zanim znak doleci do nagłówka */
+  #loader::before{
+    content: ''; position: absolute; inset: 0;
+    background: #F5F3EE;
+    transition: opacity .55s cubic-bezier(.23, 1, .32, 1);
+  }
+  #loader.is-leaving{ pointer-events: none; }
+  #loader.is-leaving::before{ opacity: 0; }
   #loader.is-done{ opacity: 0; visibility: hidden; pointer-events: none; }
 </style>
+<noscript><style>#loader{ display: none; } html.is-loading, html.is-loading body{ overflow: auto; }</style></noscript>
 <script>
   /* Blokada przewijania musi wejść przed pierwszym malowaniem,
      żeby strona nie mignęła pod ekranem powitalnym. */
@@ -38,6 +46,8 @@
 </script>
 </head>
 <body>
+
+<a class="skip" href="#main">Przejdź do treści</a>
 
 <!-- Filtr gooey: musi być w DOM, ale jest niewidoczny -->
 <svg class="goo-filter" aria-hidden="true">
@@ -123,7 +133,7 @@
   </nav>
 </header>
 
-<main class="stage">
+<main class="stage" id="main" tabindex="-1">
   <div class="panels">
 
     <!-- ══════════ OŚRODEK ══════════ -->
@@ -137,10 +147,10 @@
           <p class="lead">Prowadzimy indywidualną psychoterapię dla osób dorosłych,
           młodzieży oraz par. Pomagamy w osobistym rozwoju oraz w pokonywaniu
           trudnych momentów w życiu.</p>
-          <p class="hero__actions"><a class="cta__link" href="#kontakt" data-goto="kontakt">Kontakt →</a></p>
+          <p class="hero__actions"><a class="cta__link" href="#kontakt" data-goto="kontakt"><span class="cta__text">Kontakt</span><span class="cta__arrow" aria-hidden="true">→</span></a></p>
         </div>
         <figure class="hero__figure">
-          <img src="IMG/Waso_01.jpg" alt="Wnętrze ośrodka Poukładane">
+          <img src="IMG/Waso_01.jpg" alt="Wnętrze ośrodka Poukładane" fetchpriority="high" decoding="async">
         </figure>
       </div>
 
@@ -389,10 +399,10 @@
           </figure>
           <div class="person__body">
             <p class="role">psychotraumatolog, psychoterapeutka rodzinna</p>
-            <h2 class="person__name">Dorota Pytel</h2>
+            <h2 class="person__name" id="person-dorota-name">Dorota Pytel</h2>
             <p class="person__lead">Pracuje z młodzieżą i dorosłymi po kryzysie
             i traumie, prowadzi też terapię par oraz rodzin.</p>
-            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-dorota">
+            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-dorota" aria-haspopup="dialog" aria-describedby="person-dorota-name">
               <span>więcej</span>
               <span class="person__plus" aria-hidden="true"></span>
             </button>
@@ -406,10 +416,10 @@
           </figure>
           <div class="person__body">
             <p class="role">psycholog, psychoterapeutka w procesie certyfikacji</p>
-            <h2 class="person__name">Sylwia Ćwiek-Górska</h2>
+            <h2 class="person__name" id="person-sylwia-name">Sylwia Ćwiek-Górska</h2>
             <p class="person__lead">Prowadzi psychoterapię indywidualną osób dorosłych
             w podejściu ericksonowskim.</p>
-            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-sylwia">
+            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-sylwia" aria-haspopup="dialog" aria-describedby="person-sylwia-name">
               <span>więcej</span>
               <span class="person__plus" aria-hidden="true"></span>
             </button>
@@ -423,10 +433,10 @@
           </figure>
           <div class="person__body">
             <p class="role">psycholog, psychoterapeutka w trakcie certyfikacji</p>
-            <h2 class="person__name">Anna Szymańczyk</h2>
+            <h2 class="person__name" id="person-anna-name">Anna Szymańczyk</h2>
             <p class="person__lead">Towarzyszy dorosłym w traumie, kryzysie i stracie;
             wspiera kobiety w okresie okołoporodowym.</p>
-            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-anna">
+            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-anna" aria-haspopup="dialog" aria-describedby="person-anna-name">
               <span>więcej</span>
               <span class="person__plus" aria-hidden="true"></span>
             </button>
@@ -440,10 +450,10 @@
           </figure>
           <div class="person__body">
             <p class="role">psycholog, psychoonkolog i psychoterapeutka</p>
-            <h2 class="person__name">Miriam Gajda</h2>
+            <h2 class="person__name" id="person-miriam-name">Miriam Gajda</h2>
             <p class="person__lead">Prowadzi terapię indywidualną dorosłych i młodzieży,
             a także terapię par oraz rodzin.</p>
-            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-miriam">
+            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-miriam" aria-haspopup="dialog" aria-describedby="person-miriam-name">
               <span>więcej</span>
               <span class="person__plus" aria-hidden="true"></span>
             </button>
@@ -700,7 +710,20 @@
         <div class="beat__text">
           <h2>Poukładane Ośrodek Psychoterapii</h2>
           <p>ul. Wassowskiego 6/1<br>80-225 Gdańsk</p>
-          <p><a href="mailto:pracowniapoukladane@gmail.com">pracowniapoukladane@gmail.com</a></p>
+          <p class="contact-mail">
+            <a href="mailto:pracowniapoukladane@gmail.com">pracowniapoukladane@gmail.com</a>
+            <button class="btn btn--ghost copy" type="button" data-copy="pracowniapoukladane@gmail.com">
+              <span class="copy__icon" aria-hidden="true">
+                <svg class="copy__i copy__i--copy" viewBox="0 0 24 24" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+                <svg class="copy__i copy__i--done" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              </span>
+              <span class="copy__labels">
+                <span class="copy__label copy__label--idle">Skopiuj adres</span>
+                <span class="copy__label copy__label--done" aria-hidden="true">Skopiowano</span>
+              </span>
+            </button>
+          </p>
+          <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
         </div>
       </div>
 
@@ -747,11 +770,11 @@
 
   <div class="footer__help">
     <p class="footer__head">Telefony pomocy</p>
-    <p>
-      Ogólnopolski telefon dla osób pokrzywdzonych przestępstwem <a href="tel:+48222309900">+48 222 309 900</a> ·
-      Ogólnopolskie Pogotowie dla Ofiar Przemocy w Rodzinie „Niebieska Linia" <a href="tel:800120002">800 120 002</a> ·
-      Telefon Zaufania Dla Dzieci i Młodzieży <a href="tel:116111">116 111</a>
-    </p>
+    <ul class="help-list">
+      <li><span>Ogólnopolski telefon dla osób pokrzywdzonych przestępstwem</span> <a href="tel:+48222309900">+48 222 309 900</a></li>
+      <li><span>Ogólnopolskie Pogotowie dla Ofiar Przemocy w Rodzinie „Niebieska Linia"</span> <a href="tel:800120002">800 120 002</a></li>
+      <li><span>Telefon Zaufania Dla Dzieci i Młodzieży</span> <a href="tel:116111">116 111</a></li>
+    </ul>
   </div>
 
   <div class="footer__base">
