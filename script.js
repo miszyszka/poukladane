@@ -2,7 +2,7 @@
    POUKŁADANE — skrypt
    ════════════════════════════════════════════ */
 
-const SECTIONS = ['osrodek', 'specjalisci', 'cennik', 'wspolpraca', 'kontakt'];
+const SECTIONS = ['osrodek', 'specjalisci', 'cennik', 'kontakt'];
 
 // czy system prosi o ograniczenie animacji — sprawdzamy raz, na starcie
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

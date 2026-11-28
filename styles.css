@@ -406,6 +406,8 @@ a{
   max-width: 52ch;
 }
 .opener h1{ max-width: 20ch; }
+/* zespół: zaraz pod tytułem idzie krótki wstęp, nie zdjęcie */
+.opener.opener--tight{ padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
 .opener .lead{ max-width: 48ch; }
 
 /* ────────────────────────────────────────────
@@ -781,7 +783,6 @@ figure img{
 }
 
 .btn:focus-visible{ outline: 2px solid var(--brass); outline-offset: 2px; }
-.join :focus-visible{ outline-color: #fff; }
 
 /* ────────────────────────────────────────────
    BANER COOKIES
@@ -1035,15 +1036,6 @@ body.cookies-open .to-top{
 /* ────────────────────────────────────────────
    ZESPÓŁ — zdjęcie grupowe + lista terapeutek
    ──────────────────────────────────────────── */
-.team-hero{
-  overflow: hidden;
-  border-radius: calc(var(--round) * 1.4);
-  background: var(--hair);
-  aspect-ratio: 16 / 9;
-  margin-bottom: 2.5rem;
-}
-/* kadr podciągnięty w górę — twarze zespołu są nad środkiem zdjęcia */
-.team-hero img{ object-position: center 42%; }
 
 .team-intro{
   max-width: 54ch;
@@ -1260,29 +1252,6 @@ html:has(dialog[open]){ overflow: hidden; }
 
 
 /* ────────────────────────────────────────────
-   WSPÓŁPRACA — blok „kogo szukamy”
-   ──────────────────────────────────────────── */
-.join{
-  background: var(--main);
-  color: #fff;
-  border-radius: calc(var(--round) * 1.2);
-  padding: clamp(2.5rem, 6vw, 4.5rem);
-  margin-top: clamp(1rem, 3vw, 2rem);
-}
-.join__text{ max-width: 56ch; }
-.join__text .eyebrow{ color: #D9C9A6; }
-.join__text h2{ color: #fff; margin-top: 0; }
-.join__text p{ color: rgba(255, 255, 255, .82); }
-.join__cta{ margin-top: 2rem !important; }
-.join__cta .btn{
-  background: #fff;
-  color: var(--main);
-  border-color: #fff;
-  padding: .85rem 1.7rem;
-}
-
-
-/* ────────────────────────────────────────────
    DROBNE OŻYWIENIE — delikatne, nienachalne
    ──────────────────────────────────────────── */
 
@@ -1372,8 +1341,7 @@ html:has(dialog[open]){ overflow: hidden; }
   }
   .person__photo{ width: min(260px, 70%); }
   .person__lead{ max-width: none; }
-  .team-hero{ aspect-ratio: 4 / 3; border-radius: var(--round); }
-
+  
   /* okno z opisem na pełny ekran telefonu */
   .bio{
     width: 100vw;
@@ -1395,11 +1363,9 @@ html:has(dialog[open]){ overflow: hidden; }
 @media (prefers-reduced-motion: reduce){
   .bio[open],
   .bio[open]::backdrop{ animation: none; }
-  .team-hero img,
   .person__photo img,
   .beat__figure img,
   .hero__figure img{ transition: none; }
-  .team-hero:hover img,
   .person__photo:hover img,
   .beat__figure:hover img,
   .hero__figure:hover img{ transform: none; }
@@ -1455,8 +1421,6 @@ html:has(dialog[open]){ overflow: hidden; }
   .lead{ font-size: 1rem; }
   .opener{ max-width: none; }
   .opener h1{ max-width: none; }
-  .join{ padding: 2rem 1.5rem 2.5rem; border-radius: var(--round); }
-  .join__cta .btn{ display: inline-block; width: 100%; text-align: center; }
 }
 
 /* odnośniki w stopce — wygodniejsze do trafienia palcem */
@@ -1477,7 +1441,6 @@ html:has(dialog[open]){ overflow: hidden; }
    ──────────────────────────────────────────── */
 .hero__figure img,
 .beat__figure img,
-.team-hero img,
 .person__photo img,
 .faq__figure img,
 .wide-figure img,
@@ -1560,7 +1523,6 @@ figure img.is-pending{ opacity: 0; }
 
   .btn:hover{ background: var(--deep); border-color: var(--deep); color: #fff; }
   .btn--ghost:hover{ background: rgba(0,0,0,.05); color: var(--main); border-color: var(--main); }
-  .join__cta .btn:hover{ background: var(--bg); border-color: var(--bg); color: var(--main); }
 
   .to-top:hover{ background: var(--main); color: #fff; border-color: var(--main); }
   .to-top:hover svg{ transform: translateY(-2px); }
@@ -1574,7 +1536,6 @@ figure img.is-pending{ opacity: 0; }
   .beat__figure:hover img,
   .hero__figure:hover img,
   .person__photo:hover img{ transform: scale(1.04); }
-  .team-hero:hover img{ transform: scale(1.03); }
 }
 
 /* ────────────────────────────────────────────
