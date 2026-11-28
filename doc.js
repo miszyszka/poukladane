@@ -21,16 +21,26 @@ function enableAnalytics() {
   // Tu wklej kod analityki — uruchomi się dopiero po zgodzie.
 }
 
+let cookieTimer;
+
 function showCookieBar() {
   if (!cookieBar) return;
+  clearTimeout(cookieTimer);
+  cookieBar.classList.remove('is-leaving');
   cookieBar.hidden = false;
   document.body.classList.add('cookies-open');
 }
 
+/* baner wyjeżdża (.2 s), dopiero potem znika z drzewa dokumentu */
 function hideCookieBar() {
-  if (!cookieBar) return;
-  cookieBar.hidden = true;
+  if (!cookieBar || cookieBar.hidden) return;
   document.body.classList.remove('cookies-open');
+  cookieBar.classList.add('is-leaving');
+  clearTimeout(cookieTimer);
+  cookieTimer = setTimeout(() => {
+    cookieBar.hidden = true;
+    cookieBar.classList.remove('is-leaving');
+  }, 220);
 }
 
 if (cookieBar) {
