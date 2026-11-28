@@ -1,4 +1,4 @@
-name: Deploy do OVH (FTP)
+name: Deploy do OVH (SFTP)
 
 on:
   push:
@@ -15,19 +15,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Wgraj pliki na hosting OVH
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ftp.cluster129.hosting.ovh.net
-          username: ${{ secrets.OVH_FTP_USER }}
-          password: ${{ secrets.OVH_FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./
-          server-dir: ./www/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .vscode/**
-            Przedświt/Untitled document.pdf
+      - name: Zainstaluj lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Wgraj pliki na hosting OVH (SFTP)
+        env:
+          FTP_USER: ${{ secrets.OVH_FTP_USER }}
+          FTP_PASS: ${{ secrets.OVH_FTP_PASSWORD }}
+        run: |
+          lftp -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            set net:timeout 20;
+            open -u '$FTP_USER','$FTP_PASS' sftp://ftp.cluster129.hosting.ovh.net:22;
+            mirror -R --only-newer --parallel=4 --verbose \
+              --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .vscode/ \
+              --exclude-glob '*.pdf' \
+              ./ www/;
+            bye
+          "
