@@ -33,8 +33,12 @@
 
   /* logo: wysokość z proporcji pliku (1154 × 224), żeby belka mogła
      wyliczyć, ile logo ma „wyjechać" za ekran */
-  --logo-w: min(340px, 62vw);
-  --logo-h: calc(var(--logo-w) * .1941);
+  /* logo = napis w kroju Fraunces; wysokość liczona z wysokości wierszy,
+     bo od niej zależy, o ile chowa się belka na telefonie */
+  --logo-size: clamp(1.5rem, 1.15rem + 1.1vw, 1.95rem);
+  --logo-sub: .68rem;
+  --logo-gap: .4rem;
+  --logo-h: calc(var(--logo-size) + var(--logo-gap) + var(--logo-sub) * 1.2);
 
   /* Menu. Wszystko liczy się od rozstawu (--pitch), więc pięć pozycji
      mieści się na każdym ekranie, a proporcja kropki do przerwy —
@@ -200,9 +204,31 @@ body.is-stuck .masthead::after{ opacity: 1; }
 }
 
 .logo{
-  width: var(--logo-w);
-  height: auto;
-  display: block;
+  display: inline-grid;
+  gap: var(--logo-gap);
+  color: var(--secondary);
+}
+.logo__name{
+  font-family: var(--font-display);
+  font-size: var(--logo-size);
+  font-weight: 380;
+  font-variation-settings: "opsz" 72;
+  line-height: 1;
+  letter-spacing: -.01em;
+  color: var(--secondary);
+}
+.logo__sub{
+  font-size: var(--logo-sub);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-left: .08em;
+}
+@media (hover: hover) and (pointer: fine){
+  .masthead__logo .logo__name{ transition: color .25s ease; }
+  .masthead__logo:hover .logo__name{ color: var(--main); }
 }
 
 .masthead__spacer{ display: none; }
@@ -775,7 +801,7 @@ figure img{
    a przy ponownym otwarciu z stopki — od razu. Wyjeżdża szybciej, niż wchodził. */
 html:not(.is-loading) .cookies:not([hidden]){ animation: cookieIn .5s var(--ease-out) both; }
 html.is-loading .cookies{ opacity: 0; }   /* nie prześwituje spod znaku w locie */
-html.is-intro .cookies:not([hidden]){ animation-delay: .9s; }
+html.is-intro .cookies:not([hidden]){ animation-delay: .8s; }
 html:not(.is-loading) .cookies.is-leaving{ animation: cookieOut .2s var(--ease-out) both; }
 @keyframes cookieIn { from{ opacity: 0; transform: translateY(16px); } }
 @keyframes cookieOut{ to  { opacity: 0; transform: translateY(12px); } }
@@ -1001,72 +1027,36 @@ body.cookies-open .to-top{
 
 
 /* ────────────────────────────────────────────
-   EKRAN POWITALNY — znak firmowy składany z kropli
-   Siatka 5×4, dokładnie jak w logo. Krople zlewają się
-   w pary, a na koniec wchodzi obrys znaku 1:1.
+   EKRAN POWITALNY — siatka 5×4 kropel, jak w znaku
+   Kropki stoją w miejscu, a co chwilę któraś przelewa się do sąsiadki.
+   Ruch (transform) ustawia skrypt przez WAAPI; wejście kropli to osobna
+   właściwość `scale`, więc jedno nie nadpisuje drugiego.
    ──────────────────────────────────────────── */
 .loader__inner{
-  position: relative;
   display: grid;
   justify-items: center;
-  gap: 2rem;
   animation: loaderIn .7s var(--ease-out) both;
+  transition: transform .6s var(--ease-out);
 }
+#loader.is-done .loader__inner{ transform: scale(.97); }
 
 .loader__mark{
-  width: clamp(168px, 26vmin, 248px);
+  width: clamp(150px, 24vmin, 220px);
   height: auto;
   display: block;
   overflow: visible;
-  transform-origin: 50% 50%;
 }
-/* lot do logo w nagłówku — przesunięcie liczy skrypt */
-.loader__mark.is-flying{
-  transition: transform .8s var(--ease-travel);
-  will-change: transform;
-}
-/* znak domknięty: krótki „oddech", jakby coś się zatrzasnęło na miejscu */
-#loader.is-final .loader__mark:not(.is-flying){ animation: markSettle .6s var(--ease-out); }
-@keyframes markSettle{ 40%{ scale: 1.035; } }
 
-/* Krople: ruch (transform) i rozmiar (r) mają osobne opóźnienia (--d, --rd),
-   które ustawia skrypt — dzięki temu każdy krok idzie falą, a nie wszystkie
-   krople naraz. Wejście (skala + przezroczystość) jest osobną animacją,
-   więc nie koliduje z przesunięciem ustawianym inline. */
 .drop{
   fill: var(--main);
   transform-box: fill-box;
   transform-origin: center;
-  r: 7.6;
-  /* łagodne hamowanie: kropla „dolatuje" i zwalnia jak gęsta ciecz */
-  transition: transform .72s var(--ease-out) var(--d, 0ms),
-              r .6s cubic-bezier(.34, 1.56, .64, 1) var(--rd, 0ms);
 }
 
-/* Ostatni krok przed odsłonięciem znaku: krople wracają dokładnie
-   na siatkę, rosną do rozmiaru z logo (z lekkim przeregulowaniem)
-   i gubią filtr — czyli są już znakiem bez przewężeń. */
-#loader.is-settling .loader__drops{ filter: none; }
-#loader.is-settling .drop{ r: 10; }
-
-.loader__drops{
-  opacity: 1;
-  transition: opacity .35s var(--ease-out);
-}
 /* krople wyskakują z punktu i lekko przeskakują rozmiar */
 .loader__drops .drop{
-  animation: dropIn .55s cubic-bezier(.34, 1.56, .64, 1) both;
+  animation: dropIn .6s cubic-bezier(.34, 1.56, .64, 1) both;
 }
-
-/* obrys znaku — wchodzi na końcu, dokładnie w miejsce kropek */
-.loader__logo{
-  fill: var(--main);
-  opacity: 0;
-  transition: opacity .35s var(--ease-out);
-}
-
-#loader.is-final .loader__drops{ opacity: 0; }
-#loader.is-final .loader__logo{ opacity: 1; }
 
 @keyframes dropIn{
   from{ opacity: 0; scale: .2; }
@@ -1076,29 +1066,6 @@ body.cookies-open .to-top{
 @keyframes loaderIn{
   from{ opacity: 0; transform: scale(.94); }
   to  { opacity: 1; transform: none; }
-}
-
-/* Nazwa pojawia się dopiero, gdy znak jest domknięty — wcześniej
-   wisiała sama przez trzy sekundy i nic nie znaczyła. */
-.loader__word{
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  letter-spacing: .42em;
-  text-transform: uppercase;
-  color: var(--secondary);
-  opacity: 0;
-  transform: translateY(8px);
-  filter: blur(4px);
-  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out), filter .6s var(--ease-out);
-}
-#loader.is-final .loader__word{ opacity: .9; transform: none; filter: none; }
-#loader.is-quick .loader__word{ transition-duration: .25s; }
-/* wyjście krótsze niż wejście, w stronę, w którą leci znak */
-#loader.is-leaving .loader__word{
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity .22s var(--ease-out), transform .22s var(--ease-out);
 }
 
 
@@ -1460,19 +1427,12 @@ html:has(dialog[open]){ overflow: hidden; }
   .bio__photo img{ min-height: 0; object-position: center 35%; }
   .bio__text{ padding: 1.75rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
 
-  .loader__word{ font-size: .8rem; letter-spacing: .32em; }
-  .loader__inner{ gap: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce){
   .loader__inner,
-  .loader__mark,
   .loader__drops .drop{ animation: none !important; }
-  .drop{ transition: none; }
-  .loader__word{ opacity: .9; transform: none; filter: none; transition: none; }
-  /* bez animacji od razu pokazujemy gotowy znak */
-  .loader__drops{ opacity: 0; }
-  .loader__logo{ opacity: 1; }
+  #loader.is-done .loader__inner{ transform: none; }
   .bio[open],
   .bio[open]::backdrop{ animation: none; }
   .team-hero img,
@@ -1554,23 +1514,18 @@ html:has(dialog[open]){ overflow: hidden; }
    (klasę .is-intro skrypt zdejmuje po ok. 1,5 s, więc animacja
    nie wraca przy przełączaniu zakładek)
    ──────────────────────────────────────────── */
-/* Czasy liczone od chwili, gdy znak rusza do nagłówka. Odstępy celowo
-   nierówne (menu → nagłówek → opis → przycisk → zdjęcie) — równy rytm
-   czyta się jak metronom. Logo w nagłówku nie animuje się samo:
-   przejmuje je znak, który tam doleciał. */
-html.is-flying .logo{ opacity: 0; }
-/* po lądowaniu znaku napis „wysuwa się" spod niego, zamiast pojawić się naraz */
-html.is-landed .logo{ animation: logoWipe .75s var(--ease-out) both; }
-@keyframes logoWipe{ from{ clip-path: inset(0 76% 0 0); } to{ clip-path: inset(0); } }
-html.is-intro .nav{ animation: introNav .7s var(--ease-out) .42s both; }
+/* Odstępy celowo nierówne (logo → menu → nagłówek → opis → przycisk) —
+   równy rytm czyta się jak metronom. */
+html.is-intro .masthead__logo{ animation: introNav .7s var(--ease-out) .08s both; }
+html.is-intro .nav{ animation: introNav .7s var(--ease-out) .18s both; }
 html.is-intro .hero__text > *{ animation: heroRise .9s var(--ease-out) both; }
-html.is-intro .hero__text > :nth-child(1){ animation-delay: .34s; }
-html.is-intro .hero__text > :nth-child(2){ animation-delay: .56s; }
-html.is-intro .hero__text > :nth-child(3){ animation-delay: .68s; }
-html.is-intro .hero__text > :nth-child(4){ animation-delay: .84s; }
-html.is-intro .hero__figure{ animation: heroFigure 1.1s var(--ease-out) .3s both; }
+html.is-intro .hero__text > :nth-child(1){ animation-delay: .2s; }
+html.is-intro .hero__text > :nth-child(2){ animation-delay: .4s; }
+html.is-intro .hero__text > :nth-child(3){ animation-delay: .52s; }
+html.is-intro .hero__text > :nth-child(4){ animation-delay: .68s; }
+html.is-intro .hero__figure{ animation: heroFigure 1.1s var(--ease-out) .16s both; }
 /* zdjęcie „osiada": wnętrze odjeżdża od lekkiego przybliżenia */
-html.is-intro .hero__figure img{ animation: heroImg 1.6s var(--ease-out) .3s both; }
+html.is-intro .hero__figure img{ animation: heroImg 1.6s var(--ease-out) .16s both; }
 
 @keyframes introNav{ from{ opacity: 0; transform: translateY(-6px); } }
 @keyframes heroRise{ from{ opacity: 0; transform: translateY(16px); filter: blur(4px); } }
@@ -1693,7 +1648,7 @@ figure img.is-pending{ opacity: 0; }
 @keyframes fadeOut { to  { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce){
-  html.is-landed .logo,
+  html.is-intro .masthead__logo,
   html.is-intro .nav,
   html.is-intro .hero__text > *,
   html.is-intro .hero__figure,

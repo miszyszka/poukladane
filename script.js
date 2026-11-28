@@ -71,9 +71,11 @@ function swapPanel(index, animate) {
 
   clearTimeout(leaveTimer);
 
-  panels.forEach(p => p.classList.remove(
-    'is-leaving', 'enter-left', 'enter-right', 'leave-left', 'leave-right'
-  ));
+  panels.forEach(p => {
+    p.classList.remove('is-leaving', 'enter-left', 'enter-right', 'leave-left', 'leave-right');
+    p.style.top = '';
+    p.style.clipPath = '';
+  });
 
   // bez animacji (także przy prefers-reduced-motion) po prostu podmieniamy panel:
   // animationend by nie wystąpił, a stary panel zostałby na ekranie
@@ -93,6 +95,8 @@ function swapPanel(index, animate) {
     clearTimeout(leaveTimer);
     prev.removeEventListener('animationend', onEnd);
     prev.classList.remove('is-leaving', 'leave-left', 'leave-right');
+    prev.style.top = '';
+    prev.style.clipPath = '';
     if (prev !== panels[current]) prev.hidden = true;
   };
 
@@ -133,18 +137,28 @@ function select(index, animate = true) {
 
 /* Zmiana zakładki z menu to zmiana „strony": nowa treść zaczyna się od góry.
    Wcześniej, po przewinięciu FAQ i kliknięciu „cennik", zostawało się
-   w połowie (albo za końcem) krótszego panelu. Skok jest natychmiastowy —
-   html ma scroll-behavior: smooth, więc na chwilę go wyłączamy. */
+   w połowie (albo za końcem) krótszego panelu. Skok jest natychmiastowy:
+   html ma scroll-behavior: smooth, więc behavior: 'instant' podajemy wprost. */
 function jumpToTop() {
   if (window.scrollY === 0) return;
-  const root = document.documentElement;
-  root.style.scrollBehavior = 'auto';
-  window.scrollTo(0, 0);
-  root.style.scrollBehavior = '';
+  // 'instant' wprost — samo nadpisanie scroll-behavior w stylu bywało ignorowane
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
 
+/* Przejście na inną zakładkę ma być wyłącznie w bok. Zamiast przewijać
+   w górę (widoczny ruch w pionie przed wjazdem strony), przeskakujemy
+   na górę od razu, a wyjeżdżający panel przesuwamy o tyle samo w górę —
+   na ekranie zostaje dokładnie tam, gdzie był, i tylko odjeżdża w bok. */
 function goTab(index) {
+  const y = window.scrollY;
   select(index);
+  if (y <= 0) return;
+  const leaving = panels.find(p => p.classList.contains('is-leaving'));
+  if (leaving) {
+    leaving.style.top = -y + 'px';
+    // to, co wystawałoby ponad treść (pod rozwiniętym nagłówkiem), ucinamy
+    leaving.style.clipPath = `inset(${y}px 0 0 0)`;
+  }
   jumpToTop();
 }
 
@@ -191,8 +205,12 @@ document.addEventListener('click', (e) => {
   const index = SECTIONS.indexOf(link.dataset.goto);
   if (index < 0) return;
   e.preventDefault();
-  select(index);
-  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  // ta sama zakładka — po prostu płynnie na górę; inna — tylko w bok
+  if (index === current) {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    return;
+  }
+  goTab(index);
 });
 
 const yearEl = document.getElementById('year');
@@ -338,9 +356,11 @@ select(fromHash > -1 ? fromHash : 0, false);
 
 /* ────────────────────────────────────────────
    8. EKRAN POWITALNY
-   Znak z logo to siatka 5×4 kropek. Krople zlewają się parami —
-   najpierw w poziomie, potem w pionie, potem po skosie — aż ułożą
-   się dokładnie tak, jak w znaku. Wtedy wchodzi jego obrys.
+   Siatka 5×4 kropel, dokładnie jak w znaku. Kropki stoją, a co chwilę
+   któraś przelewa się do sąsiadki — w poziomie, w pionie albo po skosie,
+   raz jedna, raz dwie czy trzy naraz, czasem łańcuszkiem przez trzy kropki.
+   Filtr gooey w SVG zlewa krople w mostek, który na końcu pęka.
+   Losowe odstępy i czasy trwania — równy rytm wyglądałby jak mechanizm.
    ──────────────────────────────────────────── */
 (() => {
   const loader = document.getElementById('loader');
@@ -352,181 +372,117 @@ select(fromHash > -1 ? fromHash : 0, false);
   const drops = [...loader.querySelectorAll('.drop')];
   const COLS = 5, ROWS = 4;
   const PX = 20, PY = 81.04 / 4;
-  const cx = (c) => PX * (c + 0.5);
-  const cy = (r) => PY * (r + 0.5);
   const at = (r, c) => drops[r * COLS + c];
+  const rc = (d) => d.dataset.rc.split(',').map(Number);
+  const losuj = (a, b) => a + Math.random() * (b - a);
+
+  // krople wyskakują od środka na zewnątrz; stały „szum" łamie symetrię
+  drops.forEach((d) => {
+    const [r, c] = rc(d);
+    const odSrodka = Math.hypot(c - 2, (r - 1.5) * 1.3);
+    const szum = ((r * 7 + c * 13) % 5) * 11;
+    d.style.animationDelay = Math.round(odSrodka * 52 + szum) + 'ms';
+  });
 
   /* Odległość środków, przy której dwie krople zlewają się
-     w czytelną pigułkę (promień kropli to 7.6). */
-  const SKLEJONE = 11.2;
+     w wyraźny mostek (promień kropli to 7.6). */
+  const MOSTEK = 9.5;
+  const PLYNNIE = 'cubic-bezier(.45, 0, .2, 1)';
+  const zajete = new Set();
+  const ruchy = new Set();
 
-  // ── układy par ──────────────────────────────
-  const poziome = [];
-  for (let r = 0; r < ROWS; r++) { poziome.push([[r,0],[r,1]], [[r,2],[r,3]]); }
+  // 8 sąsiadów: poziom, pion, oba skosy
+  const KIERUNKI = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
 
-  const pionowe = [];
-  for (let c = 0; c < COLS; c++) { pionowe.push([[0,c],[1,c]], [[2,c],[3,c]]); }
+  /* Przelanie z kropli A do B: A wyciąga się w stronę B i chudnie,
+     B wychodzi jej naprzeciw i pęcznieje, mostek pęka, a obie wracają
+     na miejsce — B z drobnym dobiciem, jak kropla, która coś przyjęła. */
+  function przelej(a, b, dur) {
+    const A = at(...a), B = at(...b);
+    const dx = (b[1] - a[1]) * PX, dy = (b[0] - a[0]) * PY;
+    const dist = Math.hypot(dx, dy);
+    const zasieg = dist - MOSTEK;
+    const ux = dx / dist, uy = dy / dist;
+    const pa = zasieg * .72, pb = zasieg * .28;
+    const t = (x, y, s) => `translate(${(x).toFixed(2)}px, ${(y).toFixed(2)}px) scale(${s})`;
 
-  const skosne = [
-    [[0,0],[1,1]], [[0,3],[1,4]], [[1,2],[2,3]],
-    [[2,0],[3,1]], [[2,2],[3,3]],
-  ];
-
-  /* Układ ze znaku: jedna para pozioma, dwie pionowe
-     i sześć po skosie — odczytane wprost z logo. */
-  const zeZnaku = [
-    [[0,0],[0,1]],                 // pozioma, lewy górny róg
-    [[0,2],[1,2]], [[1,4],[2,4]],  // pionowe
-    [[0,3],[1,4]], [[1,1],[2,0]],  // skosy
-    [[1,3],[2,2]], [[2,1],[3,0]],
-    [[2,1],[3,2]], [[2,3],[3,4]],
-  ];
-
-  // ── przesunięcia kropek dla danego układu par ──
-  function ustaw(pary) {
-    const ruch = new Map();
-    const dodaj = (r, c, dx, dy) => {
-      const k = r + ',' + c;
-      const v = ruch.get(k) || { dx: 0, dy: 0, n: 0 };
-      v.dx += dx; v.dy += dy; v.n += 1;
-      ruch.set(k, v);
-    };
-
-    pary.forEach(([a, b]) => {
-      const ax = cx(a[1]), ay = cy(a[0]);
-      const bx = cx(b[1]), by = cy(b[0]);
-      const dist = Math.hypot(bx - ax, by - ay);
-      const krok = (dist - SKLEJONE) / 2;        // ile przejeżdża każda
-      const ux = (bx - ax) / dist * krok;
-      const uy = (by - ay) / dist * krok;
-      dodaj(a[0], a[1],  ux,  uy);
-      dodaj(b[0], b[1], -ux, -uy);
+    [A, B].forEach((d) => zajete.add(d));
+    const ka = A.animate([
+      { transform: t(0, 0, 1), easing: PLYNNIE },
+      { transform: t(ux * pa, uy * pa, .84), offset: .46, easing: PLYNNIE },
+      { transform: t(0, 0, 1) },
+    ], { duration: dur });
+    const kb = B.animate([
+      { transform: t(0, 0, 1), easing: PLYNNIE },
+      { transform: t(-ux * pb, -uy * pb, 1.13), offset: .5, easing: PLYNNIE },
+      { transform: t(0, 0, .97), offset: .8, easing: 'ease-out' },
+      { transform: t(0, 0, 1) },
+    ], { duration: dur, delay: 40 });
+    [ka, kb].forEach((k) => {
+      ruchy.add(k);
+      k.onfinish = k.oncancel = () => ruchy.delete(k);
     });
+    kb.onfinish = () => { ruchy.delete(kb); zajete.delete(A); zajete.delete(B); };
+    kb.oncancel = kb.onfinish;
+  }
 
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const v = ruch.get(r + ',' + c);
-        // kropla w kilku parach jedzie średnią — zostaje węzłem
-        const dx = v ? v.dx / v.n : 0;
-        const dy = v ? v.dy / v.n : 0;
-        at(r, c).style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+  const wolna = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS && !zajete.has(at(r, c));
+
+  function sprobuj() {
+    for (let proba = 0; proba < 14; proba++) {
+      const r = Math.floor(Math.random() * ROWS);
+      const c = Math.floor(Math.random() * COLS);
+      if (!wolna(r, c)) continue;
+      const [kr, kc] = KIERUNKI[Math.floor(Math.random() * KIERUNKI.length)];
+      if (!wolna(r + kr, c + kc)) continue;
+
+      const dur = losuj(820, 1180);
+      przelej([r, c], [r + kr, c + kc], dur);
+
+      // czasem przelewa się dalej, łańcuszkiem, w tym samym kierunku
+      if (Math.random() < .22 && wolna(r + 2 * kr, c + 2 * kc)) {
+        zajete.add(at(r + 2 * kr, c + 2 * kc));
+        setTimeout(() => {
+          zajete.delete(at(r + 2 * kr, c + 2 * kc));
+          if (!zamkniete) przelej([r + kr, c + kc], [r + 2 * kr, c + 2 * kc], dur * .9);
+        }, dur * .55);
       }
+      return;
     }
   }
 
-  /* Fala: każda kropla rusza z opóźnieniem zależnym od jej miejsca, a kierunek
-     fali zmienia się z kroku na krok. Równy start wszystkich kropli naraz
-     czytał się jak mechanizm; nierówny — jak ciecz. */
-  const odSrodka = (r, c) => Math.hypot(c - 2, (r - 1.5) * 1.3);
-  const fale = [
-    (r, c) => c * 34 + r * 12,                       // z lewej
-    (r, c) => r * 40 + c * 10,                       // z góry
-    (r, c) => (COLS - 1 - c) * 30 + r * 18,          // z prawej
-    (r, c) => odSrodka(r, c) * 42,                   // ze środka
-  ];
-  const poDropach = (fn) => drops.forEach((d) => {
-    const [r, c] = d.dataset.rc.split(',').map(Number);
-    fn(d, r, c);
-  });
-  const ustawFala = (pary, f) => {
-    ustaw(pary);
-    poDropach((d, r, c) => d.style.setProperty('--d', Math.round(f(r, c)) + 'ms'));
-  };
+  let zegar;
+  let zamkniete = false;
+  function takt() {
+    if (zamkniete) return;
+    const ile = [1, 1, 1, 2, 2, 3][Math.floor(Math.random() * 6)];
+    for (let i = 0; i < ile; i++) setTimeout(sprobuj, i * losuj(0, 140));
+    zegar = setTimeout(takt, losuj(260, 720));
+  }
 
-  // krople wyskakują od środka na zewnątrz; drobny, stały „szum" łamie symetrię
-  poDropach((d, r, c) => {
-    const szum = ((r * 7 + c * 13) % 5) * 11;
-    d.style.animationDelay = Math.round(odSrodka(r, c) * 52 + szum) + 'ms';
-  });
-
-  /* Odstępy między krokami maleją (460 → 380 → 320 ms): zlewanie przyspiesza,
-     a że każdy ruch trwa dłużej niż odstęp, kolejny krok „przejmuje" kropelki
-     w biegu (przejścia CSS startują od bieżącej pozycji, nie od zera). */
-  const kroki = [
-    [ 500, poziome, 0],
-    [ 960, pionowe, 1],
-    [1340, skosne , 2],
-    [1660, zeZnaku, 3],
-  ];
-
-  /* Pełne składanie znaku z kropel trwa ok. 3,3 s — świetne za pierwszym razem,
-     ale męczące, gdy ktoś wraca z polityki prywatności albo odświeża stronę.
-     Kolejne wejścia w tej samej sesji pokazują gotowy znak i od razu wpuszczają. */
+  /* Kolejne wejścia w tej samej sesji (powrót z polityki prywatności,
+     odświeżenie) pokazują kropki tylko na mgnienie. */
   const SEEN_KEY = 'poukladane-intro';
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (_) { /* tryb prywatny */ }
-  const quick = reduceMotion || seen;
 
-  let czasomierze = [];
-  if (!quick) {
-    kroki.forEach(([t, uklad, f]) => czasomierze.push(setTimeout(() => ustawFala(uklad, fale[f]), t)));
-    // krople wracają na siatkę znaku (falą od środka) i rosną do jego rozmiaru
-    czasomierze.push(setTimeout(() => {
-      ustawFala([], fale[3]);
-      poDropach((d, r, c) => d.style.setProperty('--rd', Math.round(odSrodka(r, c) * 34) + 'ms'));
-      loader.classList.add('is-settling');
-    }, 2250));
-    // obrys dorysowuje przewężenia — znak jest gotowy
-    czasomierze.push(setTimeout(() => loader.classList.add('is-final'), 2800));
-  } else {
-    loader.classList.add('is-quick', 'is-settling', 'is-final');
-  }
+  if (!reduceMotion && drops[0] && drops[0].animate) zegar = setTimeout(takt, seen ? 250 : 620);
 
   // ── chowanie ────────────────────────────────
-  const HOLD = reduceMotion ? 700 : (seen ? 650 : 3350);
-  const FLY = 800;                       // musi się zgadzać z .loader__mark.is-flying w CSS
+  const HOLD = reduceMotion ? 600 : (seen ? 700 : 2600);
   const start = Date.now();
-  let zamkniete = false;
-  const mark = loader.querySelector('.loader__mark');
-
-  /* Znak leci do logo w nagłówku: widać, dokąd „poszedł" ekran powitalny,
-     zamiast zniknąć w mgle. Lot tylko wtedy, gdy znak jest już cały i logo
-     jest na ekranie; w każdym innym przypadku zwykłe zanikanie. */
-  const celLotu = () => {
-    const logo = document.querySelector('.masthead .logo');
-    if (!logo || !mark || !loader.classList.contains('is-final')) return null;
-    const t = logo.getBoundingClientRect();
-    if (!t.width || t.bottom <= 0 || t.top >= innerHeight) return null;
-    const m = mark.getBoundingClientRect();
-    // znak w logo.png zajmuje 276 z 1154 px szerokości i całą wysokość
-    const tw = t.width * (276 / 1154);
-    return {
-      s: tw / m.width,
-      dx: (t.left + tw / 2) - (m.left + m.width / 2),
-      dy: (t.top + t.height / 2) - (m.top + m.height / 2),
-    };
-  };
 
   const hide = () => {
     if (zamkniete) return;
     zamkniete = true;
-    czasomierze.forEach(clearTimeout);
+    clearTimeout(zegar);
     try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (_) { /* tryb prywatny */ }
-
-    const cel = quick ? null : celLotu();
-    loader.classList.add('is-leaving');
-
+    loader.classList.add('is-done');
+    release();
     // jednorazowe wejście treści (CSS: html.is-intro) — nie wraca przy zmianie zakładek
     html.classList.add('is-intro');
-    setTimeout(() => html.classList.remove('is-intro'), 2700);
-
-    if (!cel) {
-      loader.classList.add('is-done');
-      release();
-      setTimeout(() => loader.remove(), 800);
-      return;
-    }
-
-    html.classList.add('is-flying');           // logo w nagłówku czeka na znak
-    mark.classList.add('is-flying');
-    mark.style.transform = `translate(${cel.dx.toFixed(2)}px, ${cel.dy.toFixed(2)}px) scale(${cel.s.toFixed(4)})`;
-    setTimeout(() => {
-      html.classList.remove('is-flying');      // logo zajmuje miejsce znaku…
-      html.classList.add('is-landed');
-      setTimeout(() => html.classList.remove('is-landed'), 900);
-      release();
-      requestAnimationFrame(() => loader.remove());   // …a ekran znika bez migotania
-    }, FLY + 20);
+    setTimeout(() => html.classList.remove('is-intro'), 2200);
+    setTimeout(() => { ruchy.forEach((k) => k.cancel()); loader.remove(); }, 700);
   };
 
   const finish = () => setTimeout(hide, Math.max(0, HOLD - (Date.now() - start)));
