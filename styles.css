@@ -1855,3 +1855,45 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
 }
 
 .tile__show[hidden], .tile__tel[hidden]{ display: none; }
+
+/* pełniejszy opis (Dorota) — śródtytuły i listy w oknie */
+.bio__text h3{
+  margin: 2.2rem 0 .9rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--main);
+}
+.bio__text h4{
+  margin: 1.4rem 0 .5rem;
+  font-size: .98rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bio__list{ margin: 0 0 1.1rem; padding-left: 1.1rem; color: var(--muted); }
+.bio__list li{ margin-bottom: .35rem; }
+.bio__list li::marker{ color: var(--secondary); }
+.bio__tags{
+  font-size: .85rem !important;
+  line-height: 1.6;
+  color: var(--main) !important;
+}
+.bio__contact a[href^="tel"]{ font-variant-numeric: tabular-nums; }
+
+/* terapeutka bez zdjęcia — inicjały na tle w kolorze marki */
+.person__photo--empty,
+.tile__photo--empty{
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--secondary) 22%, var(--bg));
+  color: var(--main);
+  font-family: var(--font-display);
+  letter-spacing: .06em;
+}
+.person__photo--empty{ font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.tile__photo--empty{ font-size: 1.05rem; }
+.person__phone{ margin: 0; color: var(--muted); }
+.person__phone a{ font-variant-numeric: tabular-nums; }
+.people .person:nth-child(5){ transition-delay: .32s; }
