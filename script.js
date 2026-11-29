@@ -560,3 +560,34 @@ document.querySelectorAll('[data-phone]').forEach((box) => {
     tel.focus();
   });
 });
+
+/* ────────────────────────────────────────────
+   13. MENU NA TELEFON
+   Belka stoi w miejscu (logo nie znika), kropki zastępuje przycisk.
+   Otwarcie: kreski składają się w krzyżyk, a zakładki wchodzą jedna
+   po drugiej. Zamknięcie jest szybsze niż otwarcie.
+   ──────────────────────────────────────────── */
+const burger = document.querySelector('.burger');
+const mnav = document.getElementById('mnav');
+if (burger && mnav) {
+  const links = [...mnav.querySelectorAll('.mnav__link')];
+  const mark = () => links.forEach((l, i) => l.classList.toggle('is-active', i === current));
+
+  const setOpen = (open) => {
+    mnav.classList.toggle('is-open', open);
+    document.body.classList.toggle('mnav-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+    if (open) { mark(); links[current].focus({ preventScroll: true }); }
+  };
+
+  burger.addEventListener('click', () => setOpen(!mnav.classList.contains('is-open')));
+  // wybór zakładki: najpierw zamykamy menu, przełączenie robi wspólny obsługiwacz [data-goto]
+  mnav.addEventListener('click', (e) => { if (e.target.closest('.mnav__link')) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mnav.classList.contains('is-open')) { setOpen(false); burger.focus(); }
+  });
+  document.addEventListener('panelchange', mark);
+  // po powiększeniu okna do układu z kropkami menu nie może zostać otwarte
+  matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
+}
