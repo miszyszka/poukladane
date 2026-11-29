@@ -51,14 +51,14 @@
     <div class="nav__track">
       <input type="radio" name="nav" id="nav-osrodek"     class="nav__dot is-active" value="osrodek" checked>
       <input type="radio" name="nav" id="nav-specjalisci" class="nav__dot" value="specjalisci">
-      <input type="radio" name="nav" id="nav-cennik"      class="nav__dot" value="cennik">
+      <input type="radio" name="nav" id="nav-obszary"      class="nav__dot" value="obszary">
       <input type="radio" name="nav" id="nav-kontakt"     class="nav__dot" value="kontakt">
       <span class="nav__ball" aria-hidden="true"></span>
     </div>
     <div class="nav__labels">
       <label class="nav__label is-active" for="nav-osrodek">ośrodek</label>
       <label class="nav__label" for="nav-specjalisci">zespół</label>
-      <label class="nav__label" for="nav-cennik">cennik</label>
+      <label class="nav__label nav__label--two" for="nav-obszary">obszary pracy</label>
       <label class="nav__label" for="nav-kontakt">kontakt</label>
     </div>
   </nav>
@@ -70,63 +70,61 @@
     <!-- ══════════ OŚRODEK ══════════ -->
     <section class="panel" id="panel-osrodek">
 
-      <div class="hero">
-        <div class="hero__text">
-          <p class="eyebrow">Ośrodek psychoterapii</p>
-          <h1>Tworzymy przestrzeń terapeutyczną, w której można w komfortowych
-          warunkach uporządkować swoje myśli, emocje oraz relacje z innymi.</h1>
-          <p class="lead">Prowadzimy indywidualną psychoterapię dla osób dorosłych,
-          młodzieży oraz par. Pomagamy w osobistym rozwoju oraz w pokonywaniu
-          trudnych momentów w życiu.</p>
-          <p class="hero__actions"><a class="cta__link" href="#kontakt" data-goto="kontakt"><span class="cta__text">Kontakt</span><span class="cta__arrow" aria-hidden="true">→</span></a></p>
-        </div>
-        <figure class="hero__figure">
-          <img src="IMG/Waso_01.jpg" alt="Wnętrze ośrodka Poukładane" fetchpriority="high" decoding="async">
-        </figure>
+      <!-- Okładka: zdjęcie na całą szerokość ekranu, tuż pod menu.
+           Wysokość = reszta ekranu, więc tekst zaczyna się dopiero po przewinięciu. -->
+      <figure class="cover">
+        <img src="IMG/Waso_02.jpg" alt="Wnętrze ośrodka Poukładane" fetchpriority="high" decoding="async">
+        <button class="cover__cue" type="button" data-cover-cue aria-label="Przewiń do treści">
+          <span class="cover__cue-text" aria-hidden="true">przewiń</span>
+          <svg class="cover__cue-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </figure>
+
+      <div class="intro" id="osrodek-tresc">
+        <p class="eyebrow">Ośrodek psychoterapii</p>
+        <h1>Tworzymy przestrzeń terapeutyczną, w której można w komfortowych
+        warunkach uporządkować swoje myśli, emocje oraz relacje z innymi.</h1>
+        <p class="lead">Prowadzimy indywidualną psychoterapię dla osób dorosłych,
+        młodzieży oraz par. Pomagamy w osobistym rozwoju oraz w pokonywaniu
+        trudnych momentów w życiu.</p>
+        <p class="hero__actions"><a class="cta__link" href="#kontakt" data-goto="kontakt"><span class="cta__text">Kontakt</span><span class="cta__arrow" aria-hidden="true">→</span></a></p>
       </div>
 
-      <div class="beat reveal">
-        <figure class="beat__figure"><img src="IMG/Waso_02.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
-        <div class="beat__text">
+      <div class="story">
+        <section class="story__item reveal">
           <p class="eyebrow">O ośrodku</p>
           <h2>Poukładane działa od marca 2022 roku w Gdańsku Wrzeszczu.</h2>
           <p>W ośrodku prowadzona jest psychoterapia indywidualna dla osób dorosłych,
           młodzieży i par, pomoc w obszarze psychotraumatologii, wsparcie w rozwoju
           osobistym i kryzysach.</p>
-        </div>
-      </div>
+        </section>
 
-      <div class="beat beat--flip reveal">
-        <figure class="beat__figure"><img src="IMG/Waso_03.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
-        <div class="beat__text">
+        <section class="story__item reveal">
           <p class="eyebrow">Dla kogo</p>
           <h2>To bezpieczne miejsce dla osób zmagających się z trudnościami w relacjach.</h2>
           <p>Przyjmujemy osoby przeżywające kryzys psychiczny, mające za sobą doświadczenia
           traumatyczne, chorujące psychicznie lub mające trudności z wyrażaniem emocji.</p>
-        </div>
-      </div>
+        </section>
 
-      <div class="beat reveal">
-        <figure class="beat__figure"><img src="IMG/Waso_04.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
-        <div class="beat__text">
+        <section class="story__item reveal">
           <p class="eyebrow">O zespole</p>
           <h2>Zespół tworzą osoby po całościowym akredytowanym kursie psychoterapii.</h2>
           <p>Kurs atestowany jest przez Sekcję Naukową Psychoterapii Polskiego Towarzystwa
           Psychiatrycznego lub przez Sekcję Psychoterapii Polskiego Towarzystwa
           Psychologicznego.</p>
-        </div>
-      </div>
+        </section>
 
-      <div class="beat beat--flip reveal">
-        <figure class="beat__figure"><img src="IMG/Waso_05.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
-        <div class="beat__text">
+        <section class="story__item reveal">
           <p class="eyebrow">Superwizja</p>
           <h2>Zespół regularnie uczestniczy w superwizjach i spotkaniach klinicznych.</h2>
           <p>Superwizje indywidualne, grupowe oraz spotkania kliniczne pozwalają dbać
           o kompleksowość i najwyższą jakość świadczonej pomocy.</p>
           <p>Specjaliści pracują pod stałą superwizją indywidualną i są zobowiązani
           do przestrzegania kodeksu etyki psychoterapeutów.</p>
-        </div>
+        </section>
       </div>
 
       <!-- ── FAQ ── -->
@@ -135,7 +133,6 @@
           <div class="faq__head">
             <p class="eyebrow">FAQ</p>
             <h2>Najczęstsze pytania</h2>
-            <figure class="faq__figure reveal"><img src="IMG/Waso_06.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
           </div>
 
           <div class="faq__list">
@@ -302,6 +299,10 @@
           </div>
         </div>
       </section>
+
+      <figure class="wide-figure reveal">
+        <img src="IMG/Waso_01.jpg" alt="Wnętrze ośrodka Poukładane" loading="lazy">
+      </figure>
     </section>
 
     <!-- ══════════ SPECJALIŚCI ══════════ -->
@@ -520,53 +521,185 @@
 
     </section>
 
-    <!-- ══════════ CENNIK ══════════ -->
-    <section class="panel" id="panel-cennik" hidden>
-      <div class="opener">
-        <p class="eyebrow">Stawki</p>
-        <h1>Cennik</h1>
+    <!-- ══════════ OBSZARY PRACY ══════════ -->
+    <section class="panel" id="panel-obszary" hidden>
+      <div class="opener opener--tight">
+        <p class="eyebrow">Jak pomagamy</p>
+        <h1>Obszary pracy</h1>
+        <p class="lead">Pracujemy z osobami dorosłymi, młodzieżą, parami i rodzinami.
+        Poniżej krótko o tym, jak wygląda każda z form pomocy i kto ją prowadzi.</p>
       </div>
 
-      <table class="price">
-        <tbody>
-          <tr>
-            <th scope="row">konsultacja<span>pierwsze 2-4 spotkania poprzedzające rozpoczęcie psychoterapii</span></th>
-            <td>50 min</td>
-            <td>180-220 zł</td>
-          </tr>
-          <tr>
-            <th scope="row">psychoterapia indywidualna<span>po okresie konsultacyjnym, dotyczy osób dorosłych i młodzieży po 13 r.ż.</span></th>
-            <td>50 min</td>
-            <td>180-220 zł</td>
-          </tr>
-          <tr>
-            <th scope="row">psychoterapia pary</th>
-            <td>50 min</td>
-            <td>250 zł</td>
-          </tr>
-          <tr>
-            <th scope="row">terapia rodzinna</th>
-            <td>75 min</td>
-            <td>300 zł</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="areas">
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">01</p>
+            <h2>Konsultacje</h2>
+          </div>
+          <div class="area__body">
+            <p>Każda współpraca zaczyna się od konsultacji — zwykle dwóch do czterech
+            spotkań. To czas, by spokojnie opowiedzieć, z czym przychodzisz, a terapeucie —
+            by lepiej zrozumieć Twoją sytuację. Wspólnie zastanawiacie się, czy psychoterapia
+            jest teraz dobrym krokiem, jaka jej forma będzie najbardziej pomocna i do czego
+            chcecie dojść.</p>
+            <p>Konsultacje to także moment, by sprawdzić, czy dobrze czujesz się w kontakcie
+            z tą osobą. Jeśli okaże się, że bardziej pomoże Ci inna forma wsparcia — na przykład
+            konsultacja psychiatryczna — terapeuta powie o tym otwarcie i podpowie, gdzie
+            jej szukać.</p>
+            <p class="area__meta">2–4 spotkania · 50 min</p>
+          </div>
+        </article>
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">02</p>
+            <h2>Psychoterapia indywidualna dorosłych</h2>
+          </div>
+          <div class="area__body">
+            <p>Regularne spotkania, najczęściej raz w tygodniu, w których jest miejsce na to,
+            co trudne: lęk, obniżony nastrój, napięcie, poczucie winy, problemy w relacjach
+            albo powracające schematy, z których trudno się wydostać. Psychoterapia pomaga
+            zrozumieć, skąd biorą się te trudności, i stopniowo znajdować nowe sposoby
+            radzenia sobie z nimi.</p>
+            <p>Nie trzeba mieć diagnozy ani jasno określonego celu. Czasem powodem jest konkretny
+            kryzys, czasem ogólne poczucie, że coś w życiu nie układa się tak, jak byśmy chcieli —
+            a czasem chęć lepszego poznania siebie i swoich potrzeb. Terapeutki pracują
+            w różnych podejściach (m.in. psychodynamicznym, systemowym, ericksonowskim, Gestalt
+            i integracyjnym), dzięki czemu łatwiej dobrać sposób pracy do osoby.</p>
+            <p class="area__meta">50 min · zwykle raz w tygodniu · prowadzą wszystkie terapeutki</p>
+          </div>
+        </article>
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">03</p>
+            <h2>Psychoterapia młodzieży</h2>
+          </div>
+          <div class="area__body">
+            <p>Dorastanie to czas intensywnych zmian — w emocjach, w relacjach z rówieśnikami
+            i rodzicami, w tym, jak młody człowiek widzi siebie. Bywa, że pojawiają się trudności,
+            z którymi trudno poradzić sobie samemu: wycofanie, lęk, smutek, napięcie związane
+            ze szkołą, konflikty w domu, doświadczenie kryzysu lub traumy.</p>
+            <p>Na terapii nastolatek ma swoją przestrzeń, w której może mówić we własnym tempie
+            i zostać wysłuchany. Rodzice lub opiekunowie są włączani we współpracę, z poszanowaniem
+            prywatności młodej osoby. Na terapię osoby niepełnoletniej potrzebna jest zgoda
+            opiekuna, a ośrodek stosuje
+            <a href="standardy-ochrony-maloletnich.html">standardy ochrony małoletnich</a>.</p>
+            <p class="area__meta">od 13. roku życia · 50 min · prowadzą: Dorota Pytel, Miriam Gajda</p>
+          </div>
+        </article>
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">04</p>
+            <h2>Trauma i kryzys</h2>
+          </div>
+          <div class="area__body">
+            <p>Pomoc osobom, które przeżyły trudne, przytłaczające doświadczenia — przemoc, wypadek,
+            nagłą stratę, długotrwały stres — albo są w kryzysie psychicznym. Skutki traumy potrafią
+            odzywać się po latach: w powracających wspomnieniach, lęku, odrętwieniu, kłopotach
+            ze snem czy w relacjach z bliskimi.</p>
+            <p>Praca z traumą wymaga przede wszystkim poczucia bezpieczeństwa, dlatego jej tempo
+            zawsze dopasowujemy do pacjenta. W ośrodku prowadzone są także diagnozy
+            psychotraumatologiczne oraz diagnoza w kierunku dysocjacyjnych zaburzeń tożsamości
+            (test TADS-I).</p>
+            <p class="area__meta">50 min · prowadzą: Dorota Pytel, Anna Szymańczyk</p>
+          </div>
+        </article>
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">05</p>
+            <h2>Terapia par</h2>
+          </div>
+          <div class="area__body">
+            <p>Dla par, które czują, że coś w ich relacji się zacięło: kłótnie toczą się według
+            tego samego scenariusza, brakuje bliskości, trudno się porozumieć albo związek
+            nadwyrężyło konkretne wydarzenie, na przykład zdrada. Terapeuta nie staje po niczyjej
+            stronie — pomaga obojgu partnerom lepiej się usłyszeć i zrozumieć, co dzieje się
+            między nimi.</p>
+            <p>Terapia par może pomóc odbudować związek, ale też spokojnie i świadomie dojść
+            do decyzji o rozstaniu. Jest dla wszystkich par, niezależnie od płci i orientacji.
+            Zwykle trwa od kilku miesięcy do około roku.</p>
+            <p class="area__meta">50 min · prowadzą: Dorota Pytel, Miriam Gajda</p>
+          </div>
+        </article>
+        <article class="area reveal">
+          <div class="area__head">
+            <p class="area__num" aria-hidden="true">06</p>
+            <h2>Terapia rodzinna</h2>
+          </div>
+          <div class="area__body">
+            <p>Gdy trudność jednej osoby odbija się na całej rodzinie — albo gdy to sposób,
+            w jaki rodzina funkcjonuje, utrudnia życie jej członkom. W terapii rodzinnej patrzymy
+            na rodzinę jako całość: na wzajemne relacje, sposób komunikowania się, role
+            i niepisane zasady.</p>
+            <p>Pomaga w czasie zmian i kryzysów: przy problemach dziecka lub nastolatka,
+            narastających konfliktach, rozstaniu rodziców, chorobie czy stracie bliskiej osoby.
+            Spotkania są dłuższe, żeby każdy mógł dojść do głosu.</p>
+            <p class="area__meta">75 min · prowadzą: Dorota Pytel, Miriam Gajda</p>
+          </div>
+        </article>
+      </div>
 
-      <figure class="wide-figure reveal">
-        <img src="IMG/Waso_07.jpg" alt="Wnętrze ośrodka" loading="lazy">
-      </figure>
+      <p class="areas__cta reveal"><a class="cta__link" href="#kontakt" data-goto="kontakt"><span class="cta__text">Umów konsultację</span><span class="cta__arrow" aria-hidden="true">→</span></a></p>
     </section>
 
     <!-- ══════════ KONTAKT ══════════ -->
     <section class="panel" id="panel-kontakt" hidden>
-      <div class="opener">
+      <div class="opener opener--tight">
         <p class="eyebrow">Rejestracja</p>
         <h1>Kontakt</h1>
       </div>
 
-      <div class="beat reveal">
-        <figure class="beat__figure"><img src="IMG/Waso_08.jpg" alt="Wnętrze ośrodka" loading="lazy"></figure>
-        <div class="beat__text">
+      <div class="contact">
+        <section class="book reveal" aria-labelledby="book-title">
+          <h2 id="book-title">Umówienie wizyty</h2>
+          <p class="book__lead">W celu umówienia wizyty prosimy o kontakt
+          z wybranym terapeutą.</p>
+          <ul class="tiles">
+            <li>
+              <a class="tile" href="mailto:pracowniapoukladane@gmail.com?subject=Zapisy%20%E2%80%93%20Dorota%20Pytel">
+                <span class="tile__photo"><img src="IMG/zespol/zespol_09.jpg" alt="" loading="lazy" decoding="async"></span>
+                <span class="tile__text">
+                  <span class="tile__name">Dorota Pytel</span>
+                  <span class="tile__role">psychotraumatolog, terapeutka rodzinna</span>
+                  <span class="tile__action">napisz <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="tile" href="mailto:pracowniapoukladane@gmail.com?subject=Zapisy%20%E2%80%93%20Sylwia%20%C4%86wiek-G%C3%B3rska">
+                <span class="tile__photo"><img src="IMG/zespol/zespol_13.jpg" alt="" loading="lazy" decoding="async"></span>
+                <span class="tile__text">
+                  <span class="tile__name">Sylwia Ćwiek-Górska</span>
+                  <span class="tile__role">psychoterapeutka w procesie certyfikacji</span>
+                  <span class="tile__action">napisz <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="tile" href="mailto:pracowniapoukladane@gmail.com?subject=Zapisy%20%E2%80%93%20Anna%20Szyma%C5%84czyk">
+                <span class="tile__photo"><img src="IMG/zespol/zespol_06.jpg" alt="" loading="lazy" decoding="async"></span>
+                <span class="tile__text">
+                  <span class="tile__name">Anna Szymańczyk</span>
+                  <span class="tile__role">psychoterapeutka w trakcie certyfikacji</span>
+                  <span class="tile__action">napisz <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="tile" href="mailto:pracowniapoukladane@gmail.com?subject=Zapisy%20%E2%80%93%20Miriam%20Gajda">
+                <span class="tile__photo"><img src="IMG/zespol/zespol_02.jpg" alt="" loading="lazy" decoding="async"></span>
+                <span class="tile__text">
+                  <span class="tile__name">Miriam Gajda</span>
+                  <span class="tile__role">psychoonkolog, psychoterapeutka</span>
+                  <span class="tile__action">napisz <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <p class="book__more"><a class="cta__link" href="#specjalisci" data-goto="specjalisci"><span class="cta__text">Dowiedz się więcej o terapeutach</span><span class="cta__arrow" aria-hidden="true">→</span></a></p>
+          <p class="book__price">Ceny wahają się od 180 do 220 zł i są zależne od stawek terapeutów.</p>
+        </section>
+
+        <div class="contact__info reveal">
           <h2>Poukładane Ośrodek Psychoterapii</h2>
           <p>ul. Wassowskiego 6/1<br>80-225 Gdańsk</p>
           <p class="contact-mail">
@@ -612,7 +745,7 @@
       <p>
         <a href="#osrodek" data-goto="osrodek">Ośrodek</a><br>
         <a href="#specjalisci" data-goto="specjalisci">Zespół</a><br>
-        <a href="#cennik" data-goto="cennik">Cennik</a><br>
+        <a href="#obszary" data-goto="obszary">Obszary pracy</a><br>
         <a href="#kontakt" data-goto="kontakt">Kontakt</a>
       </p>
     </div>

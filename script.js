@@ -2,7 +2,7 @@
    POUKŁADANE — skrypt
    ════════════════════════════════════════════ */
 
-const SECTIONS = ['osrodek', 'specjalisci', 'cennik', 'kontakt'];
+const SECTIONS = ['osrodek', 'specjalisci', 'obszary', 'kontakt'];
 
 // czy system prosi o ograniczenie animacji — sprawdzamy raz, na starcie
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -294,6 +294,9 @@ function onScrollFrame() {
   }
   document.body.classList.toggle('is-stuck', stuck);
 
+  // wskazówka „przewiń" na okładce gaśnie, gdy tylko ktoś zacznie przewijać
+  document.body.classList.toggle('has-scrolled', y > 24);
+
   if (toTop) {
     // przycisk pokazuje się dopiero przy samym dole strony
     const docHeight = document.documentElement.scrollHeight;
@@ -310,7 +313,42 @@ window.addEventListener('scroll', () => {
   requestAnimationFrame(onScrollFrame);
 }, { passive: true });
 
+/* ────────────────────────────────────────────
+   OKŁADKA — zdjęcie na całą szerokość pod menu
+   Szerokość bierzemy z clientWidth (bez paska przewijania — 100vw by go
+   wliczało i zdjęcie wystawałoby pod pasek), a wysokość to reszta ekranu
+   pod belką, więc treść zaczyna się dopiero po przewinięciu.
+   ──────────────────────────────────────────── */
+const rootStyle = document.documentElement.style;
+let lastW = 0;
+function sizeCover() {
+  const w = document.documentElement.clientWidth;
+  // na telefonie pasek adresu zmienia wysokość okna przy przewijaniu —
+  // przeliczamy tylko przy zmianie szerokości, żeby okładka nie skakała
+  if (w === lastW) return;
+  lastW = w;
+  rootStyle.setProperty('--vw', w + 'px');
+  if (masthead) rootStyle.setProperty('--mh', masthead.offsetHeight + 'px');
+}
+sizeCover();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; sizeCover(); });
+
+const cue = document.querySelector('[data-cover-cue]');
+if (cue) {
+  cue.addEventListener('click', () => {
+    const target = document.getElementById('osrodek-tresc');
+    if (!target) return;
+    // ile belki zostaje na ekranie po przyklejeniu (górna część wyjeżdża)
+    const hidden = -(parseFloat(getComputedStyle(masthead).top) || 0);
+    const visible = masthead.offsetHeight - hidden;
+    const top = target.getBoundingClientRect().top + window.scrollY - visible;
+    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+}
+
 window.addEventListener('resize', () => {
+  sizeCover();
+
   // rozstaw kropek jest inny na wąskich ekranach, więc po zmianie
   // szerokości okna wskaźnik trzeba przeliczyć od nowa
   ball.style.transform = `translateX(${current * pitch()}px)`;   // po zmianie szerokości okna, bez animacji
@@ -398,7 +436,9 @@ document.addEventListener('click', (e) => {
 /* ────────────────────────────────────────────
    7. START
    ──────────────────────────────────────────── */
-const fromHash = SECTIONS.indexOf(location.hash.replace('#', ''));
+// dawny adres #cennik prowadzi teraz do kontaktu, gdzie jest notka o cenach
+const startKey = location.hash.replace('#', '') === 'cennik' ? 'kontakt' : location.hash.replace('#', '');
+const fromHash = SECTIONS.indexOf(startKey);
 select(fromHash > -1 ? fromHash : 0, false);
 requestAnimationFrame(() => document.querySelector('.nav').classList.add('is-ready'));
 

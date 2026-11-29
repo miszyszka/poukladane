@@ -309,7 +309,7 @@ body.is-stuck .masthead::after{ opacity: 1; }
      się z nim biło o ten sam transform */
 }
 
-.nav__labels{ display: flex; margin-top: .1rem; }
+.nav__labels{ display: flex; align-items: flex-start; margin-top: .1rem; }
 
 .nav__label{
   color: var(--ink);
@@ -328,6 +328,8 @@ body.is-stuck .masthead::after{ opacity: 1; }
   transition-delay: calc(var(--travel) * .4);
 }
 .nav__label.is-active{ color: var(--main); font-weight: 700; }
+/* „obszary pracy" — jedyna dwuwyrazowa etykieta, łamie się na dwie linie */
+.nav__label--two{ white-space: normal; line-height: 1.15; }
 
 .nav__dot:focus-visible{ outline: 2px solid var(--main); outline-offset: 2px; }
 
@@ -341,7 +343,6 @@ body.is-stuck .masthead::after{ opacity: 1; }
   margin: 0 auto;
   padding: 3rem var(--pad-r) 7rem var(--pad-l);
   min-height: 60vh;
-  overflow-x: clip;
 }
 
 .panels{ position: relative; }
@@ -352,8 +353,10 @@ body.is-stuck .masthead::after{ opacity: 1; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* odjeżdżająca strona nie wystaje ponad stopkę, gdy wysokość się zmienia */
-  overflow: hidden;
+  /* Odjeżdżająca strona nie wystaje pod stopkę, gdy wysokość się zmienia.
+     Ucinamy tylko dół — okładka na całą szerokość wychodzi poza kolumnę
+     w bok i w górę, więc zwykłe overflow: hidden by ją przycięło. */
+  clip-path: inset(-100vh -100vw 0 -100vw);
 }
 
 .panel.enter-right, .panel.enter-left,
@@ -1583,4 +1586,240 @@ figure img.is-pending{ opacity: 0; }
   .cta__arrow, .to-top svg, .bio__close span, .skip{ transition: none; }
   .btn:active, .bio__close:active, .to-top.is-visible:active{ transform: none; }
   .bio[open].is-closing{ animation: none; }
+}
+
+
+/* ════════════════════════════════════════════
+   OŚRODEK — okładka i akapity jeden pod drugim
+   ════════════════════════════════════════════ */
+
+/* Zdjęcie na całą szerokość okna, tuż pod menu, na resztę wysokości ekranu.
+   --vw i --mh ustawia skrypt (szerokość bez paska przewijania, wysokość belki). */
+.cover{
+  position: relative;
+  width: var(--vw, 100vw);
+  margin-left: calc(50% - var(--vw, 100vw) / 2);
+  margin-top: -3rem;                       /* zjada górny odstęp sceny */
+  height: max(22rem, calc(100vh - var(--mh, 9rem)));
+  height: max(22rem, calc(100svh - var(--mh, 9rem)));
+  overflow: hidden;
+  background: var(--hair);
+}
+.cover img{ object-position: center 55%; }
+
+/* delikatne przyciemnienie u dołu, żeby wskazówka była czytelna */
+.cover::after{
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background: linear-gradient(to top, rgba(15, 38, 24, .42), rgba(15, 38, 24, 0));
+  pointer-events: none;
+}
+
+.cover__cue{
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .3);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity .45s var(--ease-out), visibility .45s;
+}
+.cover__cue-text{ padding-left: .24em; }   /* wyrównanie po rozstrzeleniu liter */
+.cover__cue-arrow{
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .3));
+  animation: cueBob 2.2s var(--ease-in-out) infinite;
+}
+@keyframes cueBob{
+  0%, 100%{ transform: translateY(0);   opacity: .7; }
+  50%     { transform: translateY(7px); opacity: 1; }
+}
+.cover__cue:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; border-radius: 999px; }
+body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
+
+.intro{
+  max-width: 46rem;
+  padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4rem);
+}
+.intro h1{ font-size: clamp(1.9rem, 3.2vw, 2.7rem); max-width: 24ch; }
+.intro .lead{ max-width: 44ch; }
+
+/* akapity jeden pod drugim; na szerokim ekranie etykieta po lewej */
+.story{
+  max-width: 62rem;
+  margin-bottom: clamp(4rem, 9vw, 7rem);
+  border-bottom: 1px solid var(--hair);
+}
+.story__item{
+  border-top: 1px solid var(--hair);
+  padding: clamp(2.25rem, 5vw, 3.25rem) 0;
+}
+.story__item h2{ font-size: clamp(1.4rem, 2.4vw, 1.85rem); max-width: 26ch; }
+.story__item p:not(.eyebrow){ color: var(--muted); max-width: 54ch; }
+.story__item p:last-child{ margin-bottom: 0; }
+
+@media (min-width: 900px){
+  .story__item{
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    column-gap: 3rem;
+  }
+  .story__item > .eyebrow{ grid-column: 1; grid-row: 1 / span 4; margin-top: .55rem; }
+  .story__item > :not(.eyebrow){ grid-column: 2; }
+}
+
+/* zdjęcie na samym dole — bez podwójnego odstępu po FAQ */
+.block + .wide-figure{ margin-top: 0; }
+
+/* ════════════════════════════════════════════
+   OBSZARY PRACY
+   ════════════════════════════════════════════ */
+.areas{ border-bottom: 1px solid var(--hair); }
+
+.area{
+  display: grid;
+  grid-template-columns: minmax(13rem, .75fr) 1.25fr;
+  gap: clamp(1.25rem, 5vw, 4rem);
+  padding: clamp(2.25rem, 5vw, 3.5rem) 0;
+  border-top: 1px solid var(--hair);
+}
+.area__num{
+  margin: 0 0 .5rem;
+  font-family: var(--font-display);
+  font-size: .95rem;
+  letter-spacing: .08em;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+.area__head h2{ margin: 0; font-size: clamp(1.45rem, 2.6vw, 2rem); }
+.area__body p{ color: var(--muted); max-width: 60ch; }
+.area__body p:last-child{ margin-bottom: 0; }
+.area__body .area__meta{
+  margin-top: 1.4rem;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--main);
+}
+.areas__cta{ margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; }
+
+/* stopniowane wejście kolejnych obszarów nie ma sensu — każdy wchodzi, gdy się pojawi */
+
+/* ════════════════════════════════════════════
+   KONTAKT — umówienie wizyty i kafelki terapeutek
+   ════════════════════════════════════════════ */
+.contact{
+  display: grid;
+  grid-template-columns: 1.45fr .75fr;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: start;
+}
+.book h2,
+.contact__info h2{ font-size: clamp(1.35rem, 2.3vw, 1.75rem); }
+.book__lead{ color: var(--muted); max-width: 44ch; margin-bottom: 1.6rem; }
+.contact__info p{ color: var(--muted); }
+
+.tiles{
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+.tile{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: .75rem 1rem .75rem .75rem;
+  border: 1px solid var(--hair);
+  border-radius: calc(var(--round) * .65);
+  background: rgba(255, 255, 255, .35);
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: border-color .25s ease, background-color .25s ease, transform .16s var(--ease-out);
+}
+.tile:active{ transform: scale(.985); }
+.tile__photo{
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--hair);
+}
+.tile__photo img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.tile__text{ display: grid; gap: .1rem; min-width: 0; }
+.tile__name{
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: var(--main);
+}
+.tile__role{ font-size: .78rem; line-height: 1.4; color: var(--muted); }
+.tile__action{
+  margin-top: .3rem;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  color: var(--main);
+}
+.tile__action span{ display: inline-block; transition: transform .3s var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine){
+  .tile:hover{ border-color: var(--secondary); background: rgba(255, 255, 255, .7); }
+  .tile:hover .tile__action span{ transform: translateX(4px); }
+}
+
+.book__more{ margin: 0 0 1.25rem; }
+.book__price{
+  margin: 0;
+  padding-left: .9rem;
+  border-left: 2px solid var(--brass);
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+@media (max-width: 980px){
+  .contact{ grid-template-columns: 1fr; }
+}
+@media (max-width: 760px){
+  .area{ grid-template-columns: 1fr; gap: .9rem; }
+}
+@media (max-width: 620px){
+  .cover{ margin-top: -2rem; }             /* na telefonie scena ma 2rem odstępu */
+  .intro h1{ font-size: clamp(1.5rem, 7.2vw, 2.1rem); line-height: 1.2; }
+  .story__item h2{ font-size: clamp(1.2rem, 5.4vw, 1.55rem); }
+  .tiles{ grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cover__cue-arrow{ animation: none; opacity: 1; }
+  .tile, .tile__action span{ transition: none; }
 }
