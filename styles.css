@@ -1912,3 +1912,51 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
   font-size: clamp(2.4rem, 5vw, 3.6rem);
   letter-spacing: .06em;
 }
+
+/* ════════════════════════════════════════════
+   OKŁADKA Z HASŁEM — tylko komputer (test)
+   Zdjęcie i hasło w jednej komórce siatki: hasło leży na lewej,
+   płynnie przyciemnionej połowie zdjęcia. Na telefonie bez zmian.
+   ════════════════════════════════════════════ */
+@media (min-width: 981px){
+  .lede{ display: grid; }
+  .lede > .cover,
+  .lede > .intro{ grid-area: 1 / 1; }
+
+  /* bardzo łagodne przyciemnienie lewej połowy — dużo przystanków,
+     żeby przejście nie miało widocznej krawędzi */
+  .cover::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(to right,
+      rgba(10, 24, 15, .70) 0%,
+      rgba(10, 24, 15, .66) 12%,
+      rgba(10, 24, 15, .58) 22%,
+      rgba(10, 24, 15, .47) 31%,
+      rgba(10, 24, 15, .35) 39%,
+      rgba(10, 24, 15, .23) 46%,
+      rgba(10, 24, 15, .13) 53%,
+      rgba(10, 24, 15, .06) 59%,
+      rgba(10, 24, 15, .02) 65%,
+      rgba(10, 24, 15, 0) 72%);
+  }
+
+  .lede > .intro{
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    max-width: min(36rem, 46%);
+    margin-top: -3rem;          /* środek okładki, która zjada odstęp sceny */
+    padding: 0;
+    color: #fff;
+  }
+  .lede > .intro .eyebrow{ color: rgba(255, 255, 255, .82); }
+  .lede > .intro h1{ color: #fff; text-shadow: 0 1px 24px rgba(0, 0, 0, .18); }
+  .lede > .intro .lead{ color: rgba(255, 255, 255, .88); }
+
+  /* akapity zaczynają się zaraz po zdjęciu */
+  .lede + .story{ margin-top: clamp(3rem, 6vw, 5rem); }
+}

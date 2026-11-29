@@ -327,7 +327,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { la
 const cue = document.querySelector('[data-cover-cue]');
 if (cue) {
   cue.addEventListener('click', () => {
-    const target = document.getElementById('osrodek-tresc');
+    // na komputerze hasło leży na zdjęciu — wtedy przewijamy od razu do akapitów
+    const intro = document.getElementById('osrodek-tresc');
+    const onCover = intro && getComputedStyle(intro).position === 'relative' && intro.closest('.lede') &&
+                    matchMedia('(min-width: 981px)').matches;
+    const target = onCover ? document.querySelector('.story') : intro;
     if (!target) return;
     // ile belki zostaje na ekranie po przyklejeniu (górna część wyjeżdża)
     const hidden = -(parseFloat(getComputedStyle(masthead).top) || 0);
