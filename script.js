@@ -542,3 +542,17 @@ if (copyBtn) {
     }
   });
 }
+
+/* ────────────────────────────────────────────
+   12. KONTAKT — numer telefonu ukryty pod „pokaż numer”
+   Numer jest w HTML (link tel:), ale widać go dopiero po kliknięciu.
+   ──────────────────────────────────────────── */
+document.querySelectorAll('[data-phone]').forEach((box) => {
+  const btn = box.querySelector('.tile__show');
+  const tel = box.querySelector('.tile__tel');
+  btn.addEventListener('click', () => {
+    btn.hidden = true;
+    tel.hidden = false;
+    tel.focus();
+  });
+});
