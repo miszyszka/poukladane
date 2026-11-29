@@ -2028,7 +2028,7 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
     /* otwarcie: tło rozlewa się kołem z miejsca przycisku (prawy górny róg) */
     visibility: hidden;
     clip-path: circle(0 at calc(100% - var(--pad-r) - 13px) calc(var(--mh, 4rem) / 2));
-    transition: clip-path .32s var(--ease-in-out), visibility 0s .32s;
+    transition: clip-path .55s var(--ease-in-out) .1s, visibility 0s .65s;
   }
   .mnav.is-open{
     visibility: visible;
@@ -2105,7 +2105,7 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
     opacity: 0;
     transform: translateY(8px) scale(.985);
     filter: blur(4px);
-    transition: opacity .12s ease, transform .12s ease, filter .12s ease;
+    transition: opacity .22s var(--ease-out), transform .3s var(--ease-out), filter .22s var(--ease-out);
   }
   .mnav.is-open .mnav__logo,
   .mnav.is-open .mnav__list li,
@@ -2154,3 +2154,82 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
   .mnav__dot{ width: 6px; height: 6px; }
   .mnav__link.is-active .mnav__dot{ background: var(--main); transform: scale(1.35); }
 }
+
+
+/* ════════════════════════════════════════════
+   KONTAKT — porządek i oddech
+   Każdy kafelek: portret + imię i rola u góry, przyciski zawsze na dole,
+   oddzielone kreską — w rzędzie wszystkie przyciski leżą na jednej linii.
+   ════════════════════════════════════════════ */
+.contact{ gap: clamp(2.5rem, 6vw, 5.5rem); }
+@media (min-width: 981px){
+  .contact{ grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); }
+}
+.tiles{ gap: 1.25rem; margin: 0 0 clamp(2.25rem, 4vw, 3rem); }
+.tile{
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "photo name"
+    "photo role"
+    "act   act";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1.1rem;
+  row-gap: .15rem;
+  align-items: start;
+  padding: 1.4rem;
+}
+.tile__text{ display: contents; }
+.tile__photo{ grid-area: photo; align-self: center; width: 68px; height: 68px; }
+.tile__name{ grid-area: name; align-self: end; }
+.tile__role{ grid-area: role; }
+.tile__action{
+  grid-area: act;
+  align-self: end;
+  display: flex;
+  gap: .6rem;
+  margin-top: 1.15rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hair);
+}
+.tile__phone{ flex: 1 1 0; display: flex; }
+.tile__show, .tile__mail{ flex: 1 1 0; justify-content: center; min-height: 40px; }
+.tile__mail{ flex: 1 1 0; }
+.tile__tel{ align-self: center; margin-inline: auto; }
+
+.book__more{ margin: 0 0 1.25rem; }
+
+.contact__info{
+  padding-left: clamp(1.75rem, 3vw, 2.5rem);
+  border-left: 1px solid var(--hair);
+}
+.contact__info h2{ margin-bottom: 1.25rem; }
+.contact__info p{ margin-bottom: 1.25rem; }
+.contact-mail{ display: grid; justify-items: start; gap: .9rem; }
+
+#panel-kontakt .wide-figure{ margin-top: clamp(4rem, 8vw, 6rem); }
+
+@media (max-width: 980px){
+  .contact__info{
+    padding: 2.5rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--hair);
+  }
+}
+@media (max-width: 620px){
+  .tiles{ gap: 1rem; }
+  .tile{ padding: 1.2rem; }
+  .tile__photo{ width: 60px; height: 60px; }
+}
+
+/* ════════════════════════════════════════════
+   PARALAKSA — minimalna, tylko na dużych zdjęciach
+   Zdjęcie jest trochę wyższe niż ramka i przesuwa się wolniej niż strona.
+   Przesuwa je skrypt właściwością translate (nie gryzie się z transform
+   przy przybliżeniu pod kursorem).
+   ════════════════════════════════════════════ */
+.cover img{ height: calc(100% + 110px); }
+.wide-figure img{ height: calc(100% + 60px); }
+/* przyciski w kafelku zawsze równej szerokości */
+.tile__action{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tile__phone > *{ width: 100%; }

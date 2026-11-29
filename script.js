@@ -169,6 +169,25 @@ function glideToTop(ms) {
   glideRaf = requestAnimationFrame(step);
 }
 
+/* Płynne przewinięcie do dowolnego miejsca — własne, bo wbudowane „smooth”
+   na części telefonów skacze albo jest zbyt szybkie. Czas rośnie z odległością. */
+function smoothTo(top) {
+  cancelAnimationFrame(glideRaf);
+  top = Math.max(0, top);
+  if (reduceMotion) { window.scrollTo({ top, behavior: 'instant' }); return; }
+  const y0 = window.scrollY;
+  const dist = Math.abs(top - y0);
+  if (dist < 2) return;
+  const ms = Math.min(1100, Math.max(450, 350 + dist * .25));
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / ms);
+    window.scrollTo({ top: y0 + (top - y0) * easeInOutCubic(t), behavior: 'instant' });
+    if (t < 1) glideRaf = requestAnimationFrame(step);
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+
 // użytkownik zaczyna przewijać sam — nie walczymy z nim
 ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((type) => {
   window.addEventListener(type, () => cancelAnimationFrame(glideRaf), { passive: true, capture: true });
@@ -245,7 +264,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   // ta sama zakładka — po prostu płynnie na górę; inna — tylko w bok
   if (index === current) {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    smoothTo(0);
     return;
   }
   goTab(index);
@@ -340,7 +359,7 @@ if (cue) {
     const hidden = -(parseFloat(getComputedStyle(masthead).top) || 0);
     const visible = masthead.offsetHeight - hidden;
     const top = target.getBoundingClientRect().top + window.scrollY - visible;
-    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    smoothTo(top);
   });
 }
 
@@ -358,7 +377,7 @@ window.addEventListener('resize', () => {
 
 if (toTop) {
   toTop.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    smoothTo(0);
   });
 }
 
@@ -593,4 +612,33 @@ if (burger && mnav) {
   document.addEventListener('panelchange', mark);
   // po powiększeniu okna do układu z kropkami menu nie może zostać otwarte
   matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
+}
+
+/* ────────────────────────────────────────────
+   14. PARALAKSA — minimalna
+   Okładka: zdjęcie zjeżdża wolniej niż strona (do 110 px).
+   Duże zdjęcia: przesuwają się o 60 px w czasie przejazdu przez ekran.
+   ──────────────────────────────────────────── */
+if (!reduceMotion) {
+  let plxTick = false;
+  const plx = () => {
+    plxTick = false;
+    const vh = window.innerHeight;
+    const coverImg = document.querySelector('.cover img');
+    if (coverImg && coverImg.offsetParent) {
+      const shift = Math.min(window.scrollY * .3, 110);
+      coverImg.style.translate = `0 ${(-110 + shift).toFixed(1)}px`;
+    }
+    document.querySelectorAll('.wide-figure img').forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      if (!r.height || r.bottom < -100 || r.top > vh + 100) return;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      img.style.translate = `0 ${(-60 * (1 - p)).toFixed(1)}px`;
+    });
+  };
+  const queue = () => { if (!plxTick) { plxTick = true; requestAnimationFrame(plx); } };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  document.addEventListener('panelchange', () => requestAnimationFrame(plx));
+  plx();
 }
