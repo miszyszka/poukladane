@@ -1900,7 +1900,7 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
 
 /* Dorota: na karcie w zespole bliżej na twarz (to samo zdjęcie co w oknie).
    Osobna właściwość scale składa się z przybliżeniem pod kursorem (transform). */
-.person__photo--close img{ scale: 1.45; transform-origin: 23% 24%; }   /* twarz na środku kadru */
+.person__photo--close img{ scale: var(--crop, 1.45); transform-origin: var(--crop-x, 50%) var(--crop-y, 24%); }   /* twarz na środku kadru */
 
 .bio__photo--empty{
   display: grid;
