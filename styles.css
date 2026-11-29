@@ -1897,3 +1897,7 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
 .person__phone{ margin: 0; color: var(--muted); }
 .person__phone a{ font-variant-numeric: tabular-nums; }
 .people .person:nth-child(5){ transition-delay: .32s; }
+
+/* Dorota: na karcie w zespole bliżej na twarz (to samo zdjęcie co w oknie).
+   Osobna właściwość scale składa się z przybliżeniem pod kursorem (transform). */
+.person__photo--close img{ scale: 1.45; transform-origin: 50% 24%; }
