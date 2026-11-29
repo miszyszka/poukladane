@@ -1960,3 +1960,8 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
   /* akapity zaczynają się zaraz po zdjęciu */
   .lede + .story{ margin-top: clamp(3rem, 6vw, 5rem); }
 }
+
+/* kafelki w kontakcie: kadr portretu w kółku ustawiany per osoba */
+.tile__photo--crop img{ scale: var(--crop, 1); transform-origin: var(--crop-x, 50%) var(--crop-y, 25%); }
+.tile__action{ display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.tile__phone{ display: inline-flex; }
