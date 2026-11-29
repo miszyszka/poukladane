@@ -145,21 +145,68 @@ function jumpToTop() {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
 
-/* Przejście na inną zakładkę ma być wyłącznie w bok. Zamiast przewijać
-   w górę (widoczny ruch w pionie przed wjazdem strony), przeskakujemy
-   na górę od razu, a wyjeżdżający panel przesuwamy o tyle samo w górę —
-   na ekranie zostaje dokładnie tam, gdzie był, i tylko odjeżdża w bok. */
+/* Zmiana zakładki jest jednym płynnym ruchem: strony przesuwają się w bok,
+   a jednocześnie (tą samą krzywą i w tym samym czasie) przewinięcie wraca na górę
+   i wysokość treści płynnie dopasowuje się do nowej strony.
+   Wcześniej scroll skakał na górę natychmiast, a gdy nowa strona była krótsza,
+   przeglądarka dodatkowo ucinała pozycję — stąd gwałtowny „wskok" na telefonie. */
+const panelsEl = document.querySelector('.panels');
+const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // = --ease-travel
+
+let glideRaf;
+let heightAnim;
+
+function glideToTop(ms) {
+  cancelAnimationFrame(glideRaf);
+  const y0 = window.scrollY;
+  if (y0 <= 0) return;
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / ms);
+    window.scrollTo({ top: y0 * (1 - easeInOutCubic(t)), left: 0, behavior: 'instant' });
+    if (t < 1) glideRaf = requestAnimationFrame(step);
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+
+// użytkownik zaczyna przewijać sam — nie walczymy z nim
+['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((type) => {
+  window.addEventListener(type, () => cancelAnimationFrame(glideRaf), { passive: true, capture: true });
+});
+
 function goTab(index) {
-  const y = window.scrollY;
-  select(index);
-  if (y <= 0) return;
-  const leaving = panels.find(p => p.classList.contains('is-leaving'));
-  if (leaving) {
-    leaving.style.top = -y + 'px';
-    // to, co wystawałoby ponad treść (pod rozwiniętym nagłówkiem), ucinamy
-    leaving.style.clipPath = `inset(${y}px 0 0 0)`;
+  if (index === current) return;
+
+  const ms = travelMs();
+  const smooth = !reduceMotion && !!panelsEl.animate;
+  const from = panelsEl.getBoundingClientRect().height;
+
+  // trzymamy dotychczasową wysokość, żeby dokument nie skurczył się w jednej klatce
+  if (smooth) {
+    if (heightAnim) heightAnim.cancel();
+    panelsEl.style.height = from + 'px';
   }
-  jumpToTop();
+
+  select(index);
+
+  if (!smooth) { jumpToTop(); return; }
+
+  const to = panels[index].offsetHeight;
+  panelsEl.style.height = to + 'px';
+  const anim = panelsEl.animate(
+    [{ height: from + 'px' }, { height: to + 'px' }],
+    { duration: ms, easing: 'cubic-bezier(.65, 0, .35, 1)' }
+  );
+  heightAnim = anim;
+  const release = () => {
+    if (heightAnim !== anim) return;   // w międzyczasie ruszyło kolejne przejście
+    panelsEl.style.height = '';
+    heightAnim = null;
+  };
+  anim.onfinish = release;
+  anim.oncancel = release;
+
+  glideToTop(ms);
 }
 
 dots.forEach((dot, index) => {
@@ -353,6 +400,7 @@ document.addEventListener('click', (e) => {
    ──────────────────────────────────────────── */
 const fromHash = SECTIONS.indexOf(location.hash.replace('#', ''));
 select(fromHash > -1 ? fromHash : 0, false);
+requestAnimationFrame(() => document.querySelector('.nav').classList.add('is-ready'));
 
 /* ────────────────────────────────────────────
    9. ZESPÓŁ — okno z pełnym opisem
