@@ -269,9 +269,9 @@ body.is-stuck .masthead::after{ opacity: 1; }
   -webkit-appearance: none;
   appearance: none;
   border-radius: 50%;
-  /* obwódka w kolorze tła kropki — po zaznaczeniu zmienia kolor
-     i razem ze wskaźnikiem tworzy ciemne kółko */
-  border: calc(var(--dot) * .25) solid var(--secondary);
+  /* Jednolite kółko, bez obwódki — wcześniej aktywna kropka miała ciemny brzeg,
+     jasne wnętrze i ciemny wskaźnik pośrodku, przez co widać było cienki pierścień. */
+  border: 0;
   background: var(--secondary);
   cursor: pointer;
   height: var(--dot);
@@ -279,9 +279,21 @@ body.is-stuck .masthead::after{ opacity: 1; }
   margin: var(--dot-my) var(--dot-mx);
   outline: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--travel);
 }
-.nav__dot.is-active{ border-color: var(--main); }
+.nav__dot.is-active{ background: var(--main); }
+
+/* Przelewanie: kropka, którą wskaźnik opuszcza, jaśnieje na początku przejazdu,
+   a ta, do której dojeżdża, ciemnieje pod koniec — kolor „spływa" razem ze smugą,
+   zamiast wskakiwać do środka. Przejścia włącza dopiero skrypt (.is-ready),
+   żeby przy wczytaniu strony nic nie migało. */
+.nav.is-ready .nav__dot{
+  transition: background-color calc(var(--travel) * .5) var(--ease-travel)
+              calc(var(--travel) * .1);
+}
+.nav.is-ready .nav__dot.is-active{
+  transition: background-color calc(var(--travel) * .5) var(--ease-travel)
+              calc(var(--travel) * .4);
+}
 
 .nav__ball{
   background: var(--main);
@@ -308,7 +320,12 @@ body.is-stuck .masthead::after{ opacity: 1; }
   letter-spacing: .02em;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--travel);
+}
+.nav.is-ready .nav__label{
+  transition: color calc(var(--travel) * .5) var(--ease-travel) calc(var(--travel) * .1);
+}
+.nav.is-ready .nav__label.is-active{
+  transition-delay: calc(var(--travel) * .4);
 }
 .nav__label.is-active{ color: var(--main); font-weight: 700; }
 
@@ -324,6 +341,7 @@ body.is-stuck .masthead::after{ opacity: 1; }
   margin: 0 auto;
   padding: 3rem var(--pad-r) 7rem var(--pad-l);
   min-height: 60vh;
+  overflow-x: clip;
 }
 
 .panels{ position: relative; }
@@ -334,7 +352,12 @@ body.is-stuck .masthead::after{ opacity: 1; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* odjeżdżająca strona nie wystaje ponad stopkę, gdy wysokość się zmienia */
+  overflow: hidden;
 }
+
+.panel.enter-right, .panel.enter-left,
+.panel.leave-left, .panel.leave-right{ will-change: transform; }
 
 .panel.enter-right{ animation: enter-right var(--travel) var(--ease-travel) both; }
 .panel.enter-left { animation: enter-left  var(--travel) var(--ease-travel) both; }
@@ -1324,7 +1347,7 @@ html:has(dialog[open]){ overflow: hidden; }
 @media (prefers-reduced-motion: reduce){
   html{ scroll-behavior: auto; }
   .to-top{ transition: opacity 1ms, visibility 1ms; transform: none; }
-  .nav__ball, .nav__dot, .nav__label{ transition-duration: 1ms; }
+  .nav.is-ready .nav__dot, .nav.is-ready .nav__label{ transition-duration: 1ms; transition-delay: 0s; }
   .panel{ animation: none !important; }
   .reveal{ opacity: 1; transform: none; transition: none; }
 }
