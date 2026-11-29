@@ -1602,6 +1602,7 @@ figure img.is-pending{ opacity: 0; }
   margin-top: -3rem;                       /* zjada górny odstęp sceny */
   height: max(22rem, calc(100vh - var(--mh, 9rem)));
   height: max(22rem, calc(100svh - var(--mh, 9rem)));
+  min-height: 0;
   overflow: hidden;
   background: var(--hair);
 }
@@ -1621,38 +1622,42 @@ figure img.is-pending{ opacity: 0; }
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .3rem;
-  min-width: 44px;
-  min-height: 44px;
+  gap: .7rem;
   padding: .5rem 1rem;
   border: 0;
   background: none;
   color: #fff;
   font: inherit;
-  font-size: .68rem;
-  font-weight: 500;
-  letter-spacing: .24em;
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .26em;
   text-transform: uppercase;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, .3);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
   cursor: pointer;
   touch-action: manipulation;
   transition: opacity .45s var(--ease-out), visibility .45s;
 }
-.cover__cue-text{ padding-left: .24em; }   /* wyrównanie po rozstrzeleniu liter */
+.cover__cue-text{ padding-left: .26em; }
 .cover__cue-arrow{
-  width: 22px;
-  height: 22px;
-  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .3));
+  box-sizing: content-box;
+  width: 26px;
+  height: 26px;
+  padding: 14px;
+  border: 1.5px solid rgba(255, 255, 255, .9);
+  border-radius: 50%;
+  background: rgba(15, 38, 24, .25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   animation: cueBob 2.2s var(--ease-in-out) infinite;
 }
 @keyframes cueBob{
-  0%, 100%{ transform: translateY(0);   opacity: .7; }
-  50%     { transform: translateY(7px); opacity: 1; }
+  0%, 100%{ transform: translateY(0); }
+  50%     { transform: translateY(8px); }
 }
 .cover__cue:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; border-radius: 999px; }
 body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }

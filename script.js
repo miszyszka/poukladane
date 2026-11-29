@@ -176,37 +176,28 @@ function glideToTop(ms) {
 
 function goTab(index) {
   if (index === current) return;
-
+  cancelAnimationFrame(glideRaf);
+  const y = window.scrollY;
   const ms = travelMs();
-  const smooth = !reduceMotion && !!panelsEl.animate;
-  const from = panelsEl.getBoundingClientRect().height;
 
-  // trzymamy dotychczasową wysokość, żeby dokument nie skurczył się w jednej klatce
-  if (smooth) {
-    if (heightAnim) heightAnim.cancel();
-    panelsEl.style.height = from + 'px';
+  /* Ruch wyłącznie w bok: od razu skaczemy na górę, a odjeżdżającą stronę
+     przesuwamy o tyle samo w górę — na ekranie stoi dokładnie tam, gdzie była,
+     i tylko odjeżdża w bok. Nowa strona wjeżdża już od swojej góry. */
+  if (y > 0 && !reduceMotion) {
+    // dokument nie może się skrócić w trakcie, bo przeglądarka ucięłaby pozycję
+    panelsEl.style.minHeight = (y + window.innerHeight) + 'px';
   }
-
   select(index);
-
-  if (!smooth) { jumpToTop(); return; }
-
-  const to = panels[index].offsetHeight;
-  panelsEl.style.height = to + 'px';
-  const anim = panelsEl.animate(
-    [{ height: from + 'px' }, { height: to + 'px' }],
-    { duration: ms, easing: 'cubic-bezier(.65, 0, .35, 1)' }
-  );
-  heightAnim = anim;
-  const release = () => {
-    if (heightAnim !== anim) return;   // w międzyczasie ruszyło kolejne przejście
-    panelsEl.style.height = '';
-    heightAnim = null;
-  };
-  anim.onfinish = release;
-  anim.oncancel = release;
-
-  glideToTop(ms);
+  if (y > 0) {
+    const leaving = panels.find(p => p.classList.contains('is-leaving'));
+    if (leaving) {
+      leaving.style.top = -y + 'px';
+      leaving.style.clipPath = `inset(${y}px -100vw 0 -100vw)`;
+    }
+    jumpToTop();
+  }
+  clearTimeout(heightAnim);
+  heightAnim = setTimeout(() => { panelsEl.style.minHeight = ''; }, ms + 60);
 }
 
 dots.forEach((dot, index) => {
