@@ -2134,3 +2134,23 @@ body.has-scrolled .cover__cue{ opacity: 0; visibility: hidden; }
     transform: none;
   }
 }
+
+/* menu na telefonie — minimalistycznie: bez drugiego logo w belce, lżejsza czcionka, małe kropki */
+@media (max-width: 760px){
+  .masthead__logo{ transition: opacity .25s var(--ease-out); }
+  .mnav-open .masthead__logo{ opacity: 0; pointer-events: none; }
+  .mnav-open .masthead::after{ opacity: 0; }
+
+  .mnav__link{
+    gap: .85rem;
+    min-height: 52px;
+    font-family: var(--font-ui);
+    font-size: 1.3rem;
+    font-weight: 300;
+    letter-spacing: .08em;
+    color: var(--ink);
+  }
+  .mnav__link.is-active{ color: var(--main); font-weight: 500; }
+  .mnav__dot{ width: 6px; height: 6px; }
+  .mnav__link.is-active .mnav__dot{ background: var(--main); transform: scale(1.35); }
+}
