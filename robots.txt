@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Przedświt/
+
+Sitemap: https://osrodek-poukladane.pl/sitemap.xml

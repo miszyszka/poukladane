@@ -1,0 +1,6 @@
+RewriteEngine On
+
+# Wymuś HTTPS oraz adres bez "www"
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://osrodek-poukladane.pl%{REQUEST_URI} [L,R=301]
