@@ -264,6 +264,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
    przy każdym pikselu.
    ──────────────────────────────────────────── */
 const toTop = document.querySelector('[data-to-top]');
+const phoneLayout = matchMedia('(max-width: 760px)');
 
 /* Jeden nasłuch scrolla obsługuje dwie rzeczy: stan przyklejonej belki
    i przycisk powrotu na górę. Dławimy go przez requestAnimationFrame,
@@ -292,7 +293,9 @@ function onScrollFrame() {
     // przycisk pokazuje się dopiero przy samym dole strony
     const docHeight = document.documentElement.scrollHeight;
     const atBottom = y + window.innerHeight >= docHeight - 240;
-    toTop.classList.toggle('is-visible', atBottom);
+    // na telefonie przycisk jest zawsze pod ręką — po przewinięciu ok. jednego ekranu
+    const phoneFar = phoneLayout.matches && y > window.innerHeight * .8;
+    toTop.classList.toggle('is-visible', atBottom || phoneFar);
   }
 
   scrollTicking = false;
