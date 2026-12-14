@@ -420,15 +420,18 @@
         </article>
         <!-- ───────── Adrianna Mulak-Kędziora ───────── -->
         <article class="person reveal">
-          <figure class="person__photo person__photo--empty" aria-hidden="true">
-            <span>AMK</span>
+          <figure class="person__photo">
+            <img src="IMG/zespol/zespol_18.jpg" alt="Adrianna Mulak-Kędziora" loading="lazy">
           </figure>
           <div class="person__body">
-            <p class="role">psychoterapeutka</p>
-            <h2 class="person__name">Adrianna Mulak-Kędziora</h2>
-            <p class="person__lead">Opis wkrótce.</p>
-            <p class="person__phone">Telefon: <a href="tel:+48794560888">794 560 888</a><br>
-            E-mail: <a href="mailto:kedziora.ada@gmail.com?subject=Zapisy">kedziora.ada@gmail.com</a></p>
+            <p class="role">psychoterapeutka Gestalt w&nbsp;trakcie szkolenia</p>
+            <h2 class="person__name" id="person-adrianna-name">Adrianna Mulak-Kędziora</h2>
+            <p class="person__lead">Psychoterapia Gestalt dla dorosłych i&nbsp;par.
+            Gabinet i&nbsp;online, po polsku i&nbsp;angielsku.</p>
+            <button class="btn btn--ghost person__toggle" type="button" data-bio="bio-adrianna" aria-haspopup="dialog" aria-describedby="person-adrianna-name">
+              <span>więcej</span>
+              <span class="person__plus" aria-hidden="true"></span>
+            </button>
           </div>
         </article>
       </div>
@@ -645,6 +648,68 @@
         </div>
       </dialog>
 
+      <dialog class="bio" id="bio-adrianna" aria-labelledby="bio-adrianna-name">
+        <button class="bio__close" type="button" aria-label="Zamknij okno">
+          <span aria-hidden="true">×</span>
+        </button>
+        <div class="bio__grid">
+          <figure class="bio__photo">
+            <img data-src="IMG/zespol/zespol_18.jpg" alt="Adrianna Mulak-Kędziora">
+          </figure>
+          <div class="bio__text">
+            <p class="role">Psychoterapia Gestalt dla dorosłych i&nbsp;par · Gdańsk Wrzeszcz · online · PL / EN</p>
+            <h2 id="bio-adrianna-name">Adrianna Mulak-Kędziora</h2>
+            <p>Zmiana często zaczyna się po cichu, od chwili, w&nbsp;której ktoś naprawdę Cię słyszy.</p>
+            <p>W&nbsp;spokojnym, uważnym kontakcie ze mną możesz krok po kroku zbliżyć się do siebie
+            i&nbsp;swoich trudności, do emocji, potrzeb i&nbsp;tego, co czujesz w&nbsp;ciele. Potrzebujesz
+            do tego drugiej osoby &ndash; i&nbsp;tu jest moje miejsce: uważność skierowana na Ciebie.</p>
+            <p>Tu możesz się zatrzymać. W&nbsp;poufnej rozmowie przyjrzymy się temu, co przeżywasz
+            i&nbsp;czego potrzebujesz. Bez oceniania i&nbsp;gotowych recept, w&nbsp;Twoim tempie.</p>
+
+            <h3>Z&nbsp;czym możesz do mnie przyjść</h3>
+            <ul>
+              <li>zdrada, rozstanie, rozwód,</li>
+              <li>strata i&nbsp;żałoba,</li>
+              <li>obniżony nastrój, depresja,</li>
+              <li>lęk, napięcie, przewlekły stres,</li>
+              <li>wypalenie i&nbsp;przeciążenie,</li>
+              <li>niskie poczucie własnej wartości,</li>
+              <li>trudności w&nbsp;relacjach i&nbsp;stawianiu granic,</li>
+              <li>samotność, pustka, poczucie braku sensu,</li>
+              <li>kryzys i&nbsp;ważne życiowe zmiany.</li>
+            </ul>
+
+            <h3>Praca z&nbsp;parą</h3>
+            <p>Kiedy rozmowy kończą się kłótnią albo milczeniem, oddalacie się od siebie, trudno
+            odbudować zaufanie po zdradzie lub stoicie przed ważną decyzją, możecie przyjść razem.
+            Pomagam usłyszeć się nawzajem, nazwać potrzeby i&nbsp;zobaczyć, co dzieje się między Wami,
+            bez szukania winnego.</p>
+
+            <h3>O&nbsp;mnie</h3>
+            <p>Do gabinetu wnoszę dojrzałość, doświadczenie życiowe i&nbsp;doświadczenie terapeutyczne
+            zdobywane w&nbsp;szkoleniu i&nbsp;praktyce. Wiem, że za tym, co widać na zewnątrz, często
+            kryje się znacznie dłuższa historia, i&nbsp;daję jej miejsce.</p>
+            <p class="note">Jestem psychoterapeutką Gestalt w&nbsp;trakcie szkolenia w&nbsp;WSPG. W&nbsp;2026 roku
+            ukończyłam 50-godzinny trening terapeutyczny Gestalt w&nbsp;Poznaniu. Moja praca jest
+            objęta stałą superwizją.</p>
+
+            <h3>50 minut uważności na Ciebie</h3>
+            <ul>
+              <li>sesja indywidualna (w&nbsp;gabinecie lub online): 200&nbsp;zł, 50&nbsp;min,</li>
+              <li>sesja dla pary: 320&nbsp;zł, 60&nbsp;min.</li>
+            </ul>
+
+            <div class="bio__contact">
+              <p class="bio__contact-head">Umów pierwsze spotkanie</p>
+              <p>Telefon: <a href="tel:+48794560888">794 560 888</a></p>
+              <p>Poukładane Ośrodek Psychoterapii<br>
+              ul. Wassowskiego 6/1, 80-225 Gdańsk</p>
+              <p><a href="mailto:kedziora.ada@gmail.com?subject=Zapisy">kedziora.ada@gmail.com</a></p>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
     </section>
 
     <!-- ══════════ OBSZARY PRACY ══════════ -->
@@ -803,7 +868,7 @@
               </span>
             </li>
             <li class="tile">
-              <span class="tile__photo tile__photo--crop" style="--crop: 1.15; --crop-x: 50%; --crop-y: 35%"><img src="IMG/zespol/zespol_17.jpg" alt="" loading="lazy" decoding="async"></span>
+              <span class="tile__photo"><img src="IMG/zespol/zespol_17.jpg" alt="" loading="lazy" decoding="async" style="object-position: center 33%"></span>
               <span class="tile__text">
                 <span class="tile__name">Dorota Pytel</span>
                 <span class="tile__role">psychoterapeutka, certyfikowany psychotraumatolog, pedagog</span>
@@ -841,10 +906,10 @@
               </span>
             </li>
             <li class="tile">
-              <span class="tile__photo tile__photo--empty" aria-hidden="true">AMK</span>
+              <span class="tile__photo"><img src="IMG/zespol/zespol_18.jpg" alt="" loading="lazy" decoding="async" style="object-position: center 0%"></span>
               <span class="tile__text">
                 <span class="tile__name">Adrianna Mulak-Kędziora</span>
-                <span class="tile__role">psychoterapeutka</span>
+                <span class="tile__role">psychoterapeutka Gestalt w&nbsp;trakcie szkolenia</span>
                 <span class="tile__action">
                   <span class="tile__phone" data-phone>
                     <button class="tile__show" type="button" aria-label="Pokaż numer telefonu — Adrianna Mulak-Kędziora">pokaż numer</button>
